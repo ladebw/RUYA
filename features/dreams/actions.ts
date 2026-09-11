@@ -77,8 +77,7 @@ export async function createDreamAction(
       userId: user.id,
       props: { style: parsed.data.style, applied: false },
     });
-    revalidatePath('/dreams');
-    revalidatePath('/home');
+      revalidatePath('/home');
     return { ok: true, dreamId: dream.id };
   }
 
@@ -98,9 +97,7 @@ export async function createDreamAction(
     /* insights are derived data */
   }
 
-  revalidatePath('/dreams');
   revalidatePath('/home');
-  revalidatePath('/insights');
 
   if (!result.ok) {
     return {
@@ -181,7 +178,6 @@ export async function updateDreamAction(
   if (!updated) return { ok: false, error: 'errors.forbiddenTitle' };
 
   revalidatePath(`/dreams/${dreamId}`);
-  revalidatePath('/dreams');
   return { ok: true };
 }
 
@@ -192,7 +188,6 @@ export async function toggleFavoriteAction(dreamId: string, favorite: boolean): 
   const { updated } = await updateDream(user.id, dreamId, { isFavorite: favorite });
   if (!updated) return { ok: false, error: 'errors.forbiddenTitle' };
 
-  revalidatePath('/dreams');
   revalidatePath(`/dreams/${dreamId}`);
   return { ok: true };
 }
@@ -204,7 +199,6 @@ export async function deleteDreamAction(dreamId: string): Promise<FormState> {
   const deleted = await deleteDream(user.id, dreamId);
   if (!deleted) return { ok: false, error: 'errors.forbiddenTitle' };
 
-  revalidatePath('/dreams');
   revalidatePath('/home');
   return { ok: true };
 }
@@ -217,7 +211,6 @@ export async function deleteInterpretationAction(dreamId: string): Promise<FormS
   if (removed === 0) return { ok: false, error: 'common.somethingWentWrong' };
 
   revalidatePath(`/dreams/${dreamId}`);
-  revalidatePath('/dreams');
   return { ok: true };
 }
 
@@ -228,7 +221,6 @@ export async function duplicateDreamAction(dreamId: string): Promise<FormState &
   const newId = await duplicateDream(user.id, dreamId);
   if (!newId) return { ok: false, error: 'errors.forbiddenTitle' };
 
-  revalidatePath('/dreams');
   return { ok: true, dreamId: newId };
 }
 

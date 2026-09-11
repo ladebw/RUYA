@@ -18,7 +18,6 @@ export async function markNotificationReadAction(notificationId: string): Promis
   const updated = await markRead(user.id, notificationId);
   if (!updated) return { ok: false, error: 'errors.forbiddenTitle' };
 
-  revalidatePath('/notifications');
   return { ok: true };
 }
 
@@ -27,7 +26,6 @@ export async function markAllNotificationsReadAction(): Promise<FormState> {
   if (!user) return { ok: false, error: 'auth.errors.sessionExpired' };
 
   await markAllRead(user.id);
-  revalidatePath('/notifications');
   return { ok: true };
 }
 
@@ -38,7 +36,6 @@ export async function deleteNotificationAction(notificationId: string): Promise<
   const deleted = await deleteNotification(user.id, notificationId);
   if (!deleted) return { ok: false, error: 'errors.forbiddenTitle' };
 
-  revalidatePath('/notifications');
   return { ok: true };
 }
 
@@ -49,7 +46,6 @@ export async function dismissInsightAction(insightId: string): Promise<FormState
   const dismissed = await dismissInsight(user.id, insightId);
   if (!dismissed) return { ok: false, error: 'errors.forbiddenTitle' };
 
-  revalidatePath('/insights');
   revalidatePath('/home');
   return { ok: true };
 }

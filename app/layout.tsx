@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     title: 'RUYA — Bring RUYA what is on your mind',
     description:
       
-      'Readings grounded in old references, with the sources shown. Bring a dream, a sign, a symbol, a number or a question.',
+      'Readings drawn from old references, with the sources shown. Bring a dream, a sign, a symbol, a number or a question.',
     url: '/',
   },
   twitter: {
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     title: 'RUYA — Bring RUYA what is on your mind',
     description:
       
-      'Readings grounded in old references, with the sources shown. Bring a dream, a sign, a symbol, a number or a question.',
+      'Readings drawn from old references, with the sources shown. Bring a dream, a sign, a symbol, a number or a question.',
   },
   robots: { index: true, follow: true },
 };

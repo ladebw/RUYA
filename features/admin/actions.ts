@@ -339,7 +339,6 @@ export async function adminSaveSymbolAction(
   await logAdminAction(actor.id, 'symbol.saved', 'Symbol', symbolId, { slug: parsed.data.slug }, context);
 
   revalidatePath('/admin/symbols');
-  revalidatePath('/symbols');
   return { ok: true };
 }
 
@@ -370,7 +369,6 @@ export async function adminSaveSymbolMeaningAction(
   await logAdminAction(actor.id, 'symbol.meaning_saved', 'SymbolMeaning', meaningId, { symbolId }, context);
 
   revalidatePath('/admin/symbols');
-  revalidatePath('/symbols');
   return { ok: true };
 }
 
@@ -388,7 +386,6 @@ export async function adminMergeSymbolsAction(
   await logAdminAction(actor.id, 'symbol.merged', 'Symbol', targetId, { sourceId }, context);
 
   revalidatePath('/admin/symbols');
-  revalidatePath('/symbols');
   return { ok: true };
 }
 
@@ -402,7 +399,6 @@ export async function adminDeleteSymbolAction(symbolId: string): Promise<FormSta
   await logAdminAction(actor.id, 'symbol.deleted', 'Symbol', symbolId, null, context);
 
   revalidatePath('/admin/symbols');
-  revalidatePath('/symbols');
   return { ok: true };
 }
 

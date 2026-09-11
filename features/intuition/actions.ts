@@ -38,8 +38,6 @@ export async function createJournalEntryAction(
     mood: parsed.data.mood ?? null,
   });
 
-  revalidatePath('/intuition');
-  revalidatePath('/journal');
   return { ok: true };
 }
 
@@ -50,8 +48,6 @@ export async function deleteJournalEntryAction(entryId: string): Promise<FormSta
   const deleted = await deleteJournalEntry(user.id, entryId);
   if (!deleted) return { ok: false, error: 'errors.forbiddenTitle' };
 
-  revalidatePath('/intuition');
-  revalidatePath('/journal');
   return { ok: true };
 }
 

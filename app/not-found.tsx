@@ -18,7 +18,7 @@ export default async function NotFound() {
           <Link href="/home">{t('errors.goHome')}</Link>
         </Button>
         <Button asChild variant="secondary" size="lg">
-          <Link href="/symbols">{t('nav.symbols')}</Link>
+          <Link href="/help">{t('legal.helpTitle')}</Link>
         </Button>
       </div>
     </div>

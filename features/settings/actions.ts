@@ -161,7 +161,6 @@ export async function clearMemoryAction(): Promise<FormState> {
 
   await clearUserMemory(user.id);
   revalidatePath('/settings/privacy');
-  revalidatePath('/insights');
   return { ok: true };
 }
 
