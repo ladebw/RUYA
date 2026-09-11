@@ -1,0 +1,967 @@
+// RUYA — database schema
+// Prisma ORM / PostgreSQL
+//
+// Conventions
+//  - Every user-owned row carries `userId` so ownership can be enforced in a
+//    single WHERE clause on every read (see services/*/**.ts).
+//  - Personal data cascades on user delete so "delete account" is complete.
+//  - Reference library data is global (not user owned) and is only ever read.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum SubscriptionTier {
+  FREE
+  PLUS
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+}
+
+enum InterpretationStyle {
+  BALANCED
+  TRADITIONAL
+  PSYCHOLOGICAL
+  JUNGIAN
+  SYMBOLIC
+}
+
+enum InterpretationStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum DreamSource {
+  TEXT
+  VOICE
+  IMAGE
+}
+
+enum ProcessingState {
+  UPLOADED
+  PARSING
+  CHUNKING
+  EMBEDDING
+  READY
+  FAILED
+}
+
+enum CopyrightStatus {
+  PUBLIC_DOMAIN
+  LICENSED
+  CREATIVE_COMMONS
+  ORIGINAL_SUMMARY
+  CURATED_EXCERPT
+}
+
+enum SymbolCategory {
+  ANIMALS
+  PEOPLE
+  PLACES
+  NATURE
+  OBJECTS
+  ACTIONS
+  COLORS
+  NUMBERS
+  BODY
+  DEATH
+  BIRTH
+  TRAVEL
+  RELATIONSHIPS
+  RELIGION
+  WORK
+  FEAR
+  WATER
+  WEATHER
+  BUILDINGS
+  TRANSPORTATION
+  FOOD
+  CELESTIAL
+  OTHER
+}
+
+enum Tradition {
+  CLASSICAL_ARABIC
+  ISLAMIC
+  JUNGIAN
+  FREUDIAN
+  MODERN_PSYCHOLOGY
+  MYTHOLOGY
+  FOLKLORE
+  CULTURAL
+  RELIGIOUS
+  NEUROSCIENCE
+  GENERAL
+}
+
+enum DreamRelationType {
+  SIMILAR
+  RECURRING
+  THEMATIC
+  SEQUEL
+}
+
+enum InsightKind {
+  RECURRING_SYMBOL
+  RECURRING_PERSON
+  RECURRING_PLACE
+  EMOTIONAL_PATTERN
+  THEME_TREND
+  DREAM_FREQUENCY
+  CATEGORY_BREAKDOWN
+  STREAK
+}
+
+enum PredictionOutcomeStatus {
+  UNRESOLVED
+  ACCURATE
+  PARTIALLY_ACCURATE
+  INACCURATE
+  UNCLEAR
+}
+
+enum JournalKind {
+  DREAM_NOTE
+  INTUITION
+  SYNCHRONICITY
+  VISUALIZATION
+  REFLECTION
+}
+
+enum NotificationType {
+  DREAM_REMINDER
+  WEEKLY_INSIGHT
+  RECURRING_PATTERN
+  NEW_REFERENCE
+  SUBSCRIPTION
+  SYSTEM
+}
+
+enum AuthTokenPurpose {
+  PASSWORD_RESET
+  EMAIL_VERIFICATION
+}
+
+enum AIProviderName {
+  DEEPSEEK
+  OPENAI
+  GEMINI
+  MOCK
+}
+
+enum AIRequestStatus {
+  SUCCESS
+  ERROR
+  RATE_LIMITED
+  TIMEOUT
+}
+
+enum UsageKind {
+  INTERPRETATION
+  DREAM_CREATED
+  EMBEDDING
+  EXPORT
+  SHARE_CARD
+}
+
+/// The user's preferred atmosphere. `AUTOMATIC` follows the device clock.
+enum ThemePreference {
+  AUTOMATIC
+  DAWN
+  DAY
+  DUSK
+  NIGHT
+}
+
+// ---------------------------------------------------------------------------
+// Identity
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  emailVerified DateTime?
+  passwordHash  String?
+  image         String?
+
+  role     Role            @default(USER)
+  tier     SubscriptionTier @default(FREE)
+  status   UserStatus       @default(ACTIVE)
+
+  // Localisation & atmosphere
+  locale          String          @default("en")
+  timezone        String          @default("UTC")
+  themePreference ThemePreference @default(AUTOMATIC)
+
+  // Onboarding
+  onboardingStep         Int       @default(0)
+  onboardingCompletedAt  DateTime?
+  onboardingGoals        String[]  @default([])
+  onboardingAnswers      Json?
+
+  // Preferences (personalisation / privacy)
+  defaultInterpretationStyle InterpretationStyle @default(BALANCED)
+  aiPersonalizationEnabled   Boolean           @default(true)
+  aiMemoryEnabled            Boolean           @default(true)
+  analyticsOptOut            Boolean           @default(false)
+  shareCardsEnabled          Boolean           @default(true)
+  intuitionModuleEnabled     Boolean           @default(true)
+  pushSubscription           Json?
+
+  lastLoginAt DateTime?
+  suspendedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  accounts        Account[]
+  sessions        Session[]
+  authTokens      AuthToken[]
+  dreams          Dream[]
+  interpretations DreamInterpretation[]
+  journalEntries  JournalEntry[]
+  insights        Insight[]
+  predictions     Prediction[]
+  notifications   Notification[]
+  notifPreference NotificationPreference?
+  subscription    Subscription?
+  usageRecords    UsageRecord[]
+  aiRequests      AIRequest[]
+  auditLogs       AdminAuditLog[]      @relation("AuditActor")
+  uploadedDocs    ReferenceDocument[]  @relation("DocumentUploader")
+  analyticsEvents AnalyticsEvent[]
+
+  @@index([role])
+  @@index([tier])
+  @@index([createdAt])
+  @@index([status])
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Single-use, hashed tokens for password reset and e-mail verification.
+model AuthToken {
+  id        String           @id @default(cuid())
+  userId    String
+  purpose   AuthTokenPurpose
+  tokenHash String           @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@index([expiresAt])
+}
+
+// ---------------------------------------------------------------------------
+// Dreams
+// ---------------------------------------------------------------------------
+
+model Dream {
+  id      String @id @default(cuid())
+  userId  String
+  title   String
+
+  /// Verbatim dream text as written or dictated by the user.
+  content         String
+  /// Lightly normalised copy used for extraction and embeddings.
+  normalizedText  String
+  language        String @default("en")
+
+  dreamDate DateTime @default(now())
+  source    DreamSource @default(TEXT)
+
+  // Optional sleep context — never required.
+  sleepQuality    Int?
+  bedtime         DateTime?
+  wakeTime        DateTime?
+  moodAfterWaking String?
+  lucid           Boolean @default(false)
+  nightmare       Boolean @default(false)
+  recurring       Boolean @default(false)
+
+  isFavorite Boolean @default(false)
+  isDraft    Boolean @default(false)
+  wordCount  Int     @default(0)
+
+  /// User notes, separate from the dream record itself.
+  notes String?
+
+  /// Cached embedding of the dream body, used for similarity detection.
+  embedding Float[] @default([])
+  embeddingModel String?
+
+  defaultStyle InterpretationStyle @default(BALANCED)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interpretations DreamInterpretation[]
+  symbols         DreamSymbol[]
+  emotions        DreamEmotion[]
+  themes          DreamTheme[]
+  relationsA      DreamRelation[]      @relation("DreamA")
+  relationsB      DreamRelation[]      @relation("DreamB")
+  journalEntries  JournalEntry[]
+
+  @@index([userId, dreamDate(sort: Desc)])
+  @@index([userId, isFavorite])
+  @@index([userId, isDraft])
+  @@index([userId, recurring])
+  @@index([dreamDate])
+}
+
+model DreamInterpretation {
+  id      String @id @default(cuid())
+  dreamId String
+  userId  String
+
+  style  InterpretationStyle
+  status InterpretationStatus @default(READY)
+
+  title   String
+  summary String
+
+  overall        String
+  psychological  String?
+  traditional    String?
+  jungian        String?
+  symbolic       String?
+
+  detectedPeople String[] @default([])
+  detectedPlaces String[] @default([])
+  themes         String[] @default([])
+
+  /// Per-symbol readings produced by the model: name, context, meaning,
+  /// traditions and cited source indexes. Stored as produced so the result page
+  /// can render symbol cards with their own citations.
+  symbolReadings Json?
+
+  reflectionQuestions String[] @default([])
+  disclaimers         String[] @default([])
+
+  confidence Float @default(0.5)
+  /// 0..1 — how much of the output was grounded in retrieved references.
+  groundingScore Float @default(0)
+
+  provider String?
+  model    String?
+  promptVersion String @default("v1")
+
+  inputTokens  Int @default(0)
+  outputTokens Int @default(0)
+  generationMs Int @default(0)
+
+  error String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  dream      Dream               @relation(fields: [dreamId], references: [id], onDelete: Cascade)
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  citations  ReferenceCitation[]
+
+  @@index([dreamId, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status])
+}
+
+model DreamSymbol {
+  id      String @id @default(cuid())
+  dreamId String
+  userId  String
+  symbolId String?
+
+  rawTerm       String
+  canonicalName String
+  slug          String
+  category      SymbolCategory @default(OTHER)
+
+  occurrences Int     @default(1)
+  salience    Float   @default(0.5)
+  /// The symbol as it appeared in *this* dream.
+  context     String?
+  isNovel     Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  dream  Dream   @relation(fields: [dreamId], references: [id], onDelete: Cascade)
+  symbol Symbol? @relation(fields: [symbolId], references: [id], onDelete: SetNull)
+
+  @@unique([dreamId, slug])
+  @@index([userId])
+  @@index([symbolId])
+  @@index([slug])
+  @@index([category])
+}
+
+model DreamEmotion {
+  id      String @id @default(cuid())
+  dreamId String
+  userId  String
+
+  label     String
+  intensity Float   @default(0.5)
+  /// -1 (unpleasant) .. 1 (pleasant)
+  valence   Float   @default(0)
+
+  createdAt DateTime @default(now())
+
+  dream Dream @relation(fields: [dreamId], references: [id], onDelete: Cascade)
+
+  @@unique([dreamId, label])
+  @@index([userId, label])
+}
+
+model DreamTheme {
+  id      String @id @default(cuid())
+  dreamId String
+  userId  String
+
+  label  String
+  weight Float  @default(0.5)
+
+  createdAt DateTime @default(now())
+
+  dream Dream @relation(fields: [dreamId], references: [id], onDelete: Cascade)
+
+  @@unique([dreamId, label])
+  @@index([userId, label])
+}
+
+model DreamRelation {
+  id       String @id @default(cuid())
+  userId   String
+  dreamAId String
+  dreamBId String
+
+  similarity   Float
+  relationType DreamRelationType @default(SIMILAR)
+  rationale    String?
+
+  generatedAt DateTime @default(now())
+
+  dreamA Dream @relation("DreamA", fields: [dreamAId], references: [id], onDelete: Cascade)
+  dreamB Dream @relation("DreamB", fields: [dreamBId], references: [id], onDelete: Cascade)
+
+  @@unique([dreamAId, dreamBId])
+  @@index([userId, similarity(sort: Desc)])
+}
+
+// ---------------------------------------------------------------------------
+// Symbol taxonomy
+// ---------------------------------------------------------------------------
+
+model Symbol {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  canonicalName String
+  description   String
+  category      SymbolCategory @default(OTHER)
+  languages     String[]       @default(["en"])
+
+  isCurated      Boolean @default(true)
+  popularity     Int     @default(0)
+  relatedSymbols String[] @default([])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  aliases      SymbolAlias[]
+  meanings     SymbolMeaning[]
+  dreamSymbols DreamSymbol[]
+
+  @@index([category])
+  @@index([canonicalName])
+}
+
+model SymbolAlias {
+  id       String @id @default(cuid())
+  symbolId String
+  alias    String
+  language String @default("en")
+
+  symbol Symbol @relation(fields: [symbolId], references: [id], onDelete: Cascade)
+
+  @@unique([symbolId, alias])
+  @@index([alias])
+}
+
+model SymbolMeaning {
+  id       String @id @default(cuid())
+  symbolId String
+
+  tradition Tradition
+  locale    String    @default("en")
+
+  meaning         String
+  positiveThemes  String[] @default([])
+  negativeThemes  String[] @default([])
+  contextRules    String[] @default([])
+
+  /// ReferenceChunk-free citations: ids of ReferenceDocument rows.
+  referenceIds String[] @default([])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  symbol Symbol @relation(fields: [symbolId], references: [id], onDelete: Cascade)
+
+  @@unique([symbolId, tradition, locale])
+  @@index([tradition])
+}
+
+// ---------------------------------------------------------------------------
+// Reference library (global, read-only for users)
+// ---------------------------------------------------------------------------
+
+model ReferenceDocument {
+  id       String @id @default(cuid())
+  title    String
+  author   String
+  publicationYear Int?
+
+  tradition      Tradition
+  language       String          @default("en")
+  copyrightStatus CopyrightStatus @default(PUBLIC_DOMAIN)
+  license        String?
+  source         String?
+  description    String
+
+  enabled         Boolean         @default(true)
+  processingState ProcessingState @default(UPLOADED)
+  processingError String?
+
+  chunkCount Int @default(0)
+  checksum   String?
+  filePath   String?
+  mimeType   String?
+  sizeBytes  Int?
+
+  uploadedById String?
+  processedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  uploadedBy User?             @relation("DocumentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  chunks     ReferenceChunk[]
+  citations  ReferenceCitation[]
+
+  @@index([enabled, processingState])
+  @@index([tradition])
+  @@index([language])
+}
+
+model ReferenceChunk {
+  id         String @id @default(cuid())
+  documentId String
+  ordinal    Int
+
+  page    Int?
+  chapter String?
+  section String?
+
+  content    String
+  tokenCount Int    @default(0)
+
+  /// Embedding of `content`. Cosine similarity is computed in the retrieval
+  /// service; replacing this with pgvector is a drop-in upgrade.
+  embedding       Float[] @default([])
+  embeddingModel  String?
+
+  /// Pre-computed hints so candidate generation does not scan the whole table.
+  symbolSlugs String[] @default([])
+  keywords    String[] @default([])
+  tradition   Tradition?
+
+  metadata Json?
+
+  createdAt DateTime @default(now())
+
+  document   ReferenceDocument   @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  citations  ReferenceCitation[]
+
+  @@unique([documentId, ordinal])
+  @@index([documentId, ordinal])
+  @@index([symbolSlugs], type: Gin)
+  @@index([keywords], type: Gin)
+}
+
+model ReferenceCitation {
+  id               String  @id @default(cuid())
+  interpretationId String
+  documentId       String
+  chunkId          String?
+
+  relevance Float   @default(0)
+  excerpt   String?
+
+  // Denormalised snapshot so a citation stays readable if a document changes.
+  title     String
+  author    String
+  tradition Tradition
+
+  createdAt DateTime @default(now())
+
+  interpretation DreamInterpretation @relation(fields: [interpretationId], references: [id], onDelete: Cascade)
+  document       ReferenceDocument   @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  chunk          ReferenceChunk?     @relation(fields: [chunkId], references: [id], onDelete: SetNull)
+
+  @@index([interpretationId])
+  @@index([documentId])
+}
+
+// ---------------------------------------------------------------------------
+// Journal, insights, intuition
+// ---------------------------------------------------------------------------
+
+model JournalEntry {
+  id     String @id @default(cuid())
+  userId String
+  dreamId String?
+
+  kind  JournalKind @default(DREAM_NOTE)
+  title String
+  content String
+
+  mood       String?
+  occurredAt DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dream Dream? @relation(fields: [dreamId], references: [id], onDelete: SetNull)
+
+  @@index([userId, occurredAt(sort: Desc)])
+  @@index([userId, kind])
+}
+
+model Insight {
+  id     String @id @default(cuid())
+  userId String
+
+  kind  InsightKind
+  title String
+  body  String
+
+  /// Structured payload (counts, labels, windows) used by the UI.
+  data Json
+
+  symbolSlug String?
+  score      Float   @default(0)
+
+  periodStart DateTime?
+  periodEnd   DateTime?
+
+  /// True when the insight is a correlation observed in the *user's own*
+  /// journal. False when it restates reference-library interpretation.
+  /// The UI must label these differently and never imply causation.
+  isUserDataCorrelation Boolean @default(true)
+
+  referenceIds String[] @default([])
+
+  dismissedAt DateTime?
+  generatedAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind])
+  @@index([userId, generatedAt(sort: Desc)])
+}
+
+model Prediction {
+  id     String @id @default(cuid())
+  userId String
+
+  statement  String
+  category   String
+  confidence Int    @default(50)
+  targetDate DateTime
+  notes      String?
+
+  outcome    PredictionOutcomeStatus @default(UNRESOLVED)
+  outcomeNote String?
+
+  /// Set the moment the target date passes: the original statement becomes
+  /// immutable except through `revisions`, preserving an audit trail.
+  lockedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  outcomes  PredictionOutcome[]
+  revisions PredictionRevision[]
+
+  @@index([userId, targetDate])
+  @@index([userId, outcome])
+}
+
+model PredictionOutcome {
+  id           String                  @id @default(cuid())
+  predictionId String
+  status       PredictionOutcomeStatus
+  note         String?
+  recordedAt   DateTime                @default(now())
+
+  prediction Prediction @relation(fields: [predictionId], references: [id], onDelete: Cascade)
+
+  @@index([predictionId, recordedAt(sort: Desc)])
+}
+
+/// Immutable audit trail for statement edits made after the target date.
+model PredictionRevision {
+  id           String   @id @default(cuid())
+  predictionId String
+  previousStatement String
+  newStatement      String
+  reason            String?
+  editedAt          DateTime @default(now())
+
+  prediction Prediction @relation(fields: [predictionId], references: [id], onDelete: Cascade)
+
+  @@index([predictionId, editedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Notifications, subscription, usage
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id     String @id @default(cuid())
+  userId String
+
+  type  NotificationType
+  title String
+  body  String
+  href  String?
+
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, readAt])
+}
+
+model NotificationPreference {
+  id     String @id @default(cuid())
+  userId String @unique
+
+  dreamReminderEnabled Boolean @default(false)
+  /// "HH:mm" in the user's own timezone.
+  dreamReminderTime    String  @default("07:30")
+  weeklyInsightEnabled Boolean @default(true)
+  recurringPatternEnabled Boolean @default(true)
+  newReferenceEnabled  Boolean @default(false)
+  subscriptionEnabled  Boolean @default(true)
+
+  channelInApp Boolean @default(true)
+  channelEmail Boolean @default(false)
+  channelPush  Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Subscription {
+  id     String @id @default(cuid())
+  userId String @unique
+
+  tier   SubscriptionTier   @default(FREE)
+  status SubscriptionStatus @default(ACTIVE)
+
+  provider          String?
+  providerReference String?
+  currentPeriodEnd  DateTime?
+  cancelAtPeriodEnd Boolean   @default(false)
+
+  startedAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tier, status])
+}
+
+model UsageRecord {
+  id     String @id @default(cuid())
+  userId String
+
+  kind   UsageKind
+  /// Period bucket, `YYYY-MM` for monthly quotas.
+  period String
+  count  Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind, period])
+  @@index([kind, period])
+}
+
+model AIRequest {
+  id     String  @id @default(cuid())
+  userId String?
+  dreamId String?
+
+  provider AIProviderName
+  model    String
+  operation String @default("interpretation")
+
+  inputTokens  Int @default(0)
+  outputTokens Int @default(0)
+  cachedTokens Int @default(0)
+
+  latencyMs Int @default(0)
+  status    AIRequestStatus @default(SUCCESS)
+  error     String?
+
+  estimatedCostUsd Float @default(0)
+
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([provider, model])
+  @@index([userId])
+  @@index([status])
+}
+
+// ---------------------------------------------------------------------------
+// Admin & platform configuration
+// ---------------------------------------------------------------------------
+
+model AdminAuditLog {
+  id      String  @id @default(cuid())
+  actorId String?
+
+  action     String
+  targetType String
+  targetId   String?
+
+  metadata Json?
+  ip       String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([actorId])
+  @@index([action])
+  @@index([targetType, targetId])
+}
+
+model FeatureFlag {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  enabled     Boolean  @default(false)
+  description String
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+
+  @@index([enabled])
+}
+
+/// Key/value application configuration editable from /admin/settings.
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// Durable rate-limit buckets so limits hold across server instances.
+model RateLimitEntry {
+  key         String   @id
+  count       Int      @default(0)
+  windowStart DateTime @default(now())
+  expiresAt   DateTime
+
+  @@index([expiresAt])
+}
+
+/// Product analytics. Never contains dream text.
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  name      String
+  userId    String?
+  anonymousId String?
+  props     Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([name, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+}

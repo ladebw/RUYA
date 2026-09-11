@@ -1,0 +1,697 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   RUYA design tokens
+   --------------------------------------------------------------------------
+   One design system, four lighting conditions. Components only ever consume
+   the semantic tokens below (--ruya-*), never the raw palette, so they never
+   need to know which atmosphere is active.
+   ========================================================================== */
+
+@theme inline {
+  /* Semantic colour roles */
+  --color-background: var(--ruya-background);
+  --color-background-subtle: var(--ruya-background-subtle);
+  --color-surface: var(--ruya-surface);
+  --color-surface-elevated: var(--ruya-surface-elevated);
+  --color-surface-sunken: var(--ruya-surface-sunken);
+  --color-chrome: var(--ruya-chrome);
+
+  --color-foreground: var(--ruya-text);
+  --color-muted: var(--ruya-text-muted);
+  --color-subtle: var(--ruya-text-subtle);
+
+  --color-border: var(--ruya-border);
+  --color-border-strong: var(--ruya-border-strong);
+
+  --color-accent: var(--ruya-accent);
+  --color-accent-soft: var(--ruya-accent-soft);
+  --color-accent-strong: var(--ruya-accent-strong);
+
+  --color-primary: var(--ruya-primary);
+  --color-primary-hover: var(--ruya-primary-hover);
+  --color-primary-foreground: var(--ruya-primary-text);
+
+  --color-danger: var(--ruya-danger);
+  --color-danger-soft: var(--ruya-danger-soft);
+  --color-danger-strong: var(--ruya-danger-strong);
+  --color-danger-foreground: var(--ruya-danger-text);
+  --color-success: var(--ruya-success);
+  --color-success-soft: var(--ruya-success-soft);
+  --color-warning: var(--ruya-warning);
+  --color-warning-soft: var(--ruya-warning-soft);
+
+  --color-ring: var(--ruya-ring);
+  --color-overlay: var(--ruya-overlay);
+
+  /* Typography */
+  --font-sans: var(--ruya-font-sans);
+  --font-serif: var(--ruya-font-serif);
+
+  --text-display: clamp(2.125rem, 5.2vw + 0.85rem, 3.625rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.028em;
+
+  --text-title: clamp(1.625rem, 2.6vw + 0.8rem, 2.375rem);
+  --text-title--line-height: 1.12;
+  --text-title--letter-spacing: -0.02em;
+
+  --text-heading: clamp(1.25rem, 1.5vw + 0.85rem, 1.625rem);
+  --text-heading--line-height: 1.22;
+  --text-heading--letter-spacing: -0.014em;
+
+  --text-subheading: 1.0625rem;
+  --text-subheading--line-height: 1.45;
+  --text-subheading--letter-spacing: -0.006em;
+
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.62;
+
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.55;
+
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1.35;
+  --text-micro--letter-spacing: 0.09em;
+
+  /* Shape — rounded, never bubbly */
+  --radius-ruya-xs: 0.375rem;
+  --radius-ruya-sm: 0.625rem;
+  --radius-ruya: 0.875rem;
+  --radius-ruya-lg: 1.125rem;
+  --radius-ruya-xl: 1.5rem;
+  --radius-ruya-2xl: 2rem;
+
+  /* Elevation */
+  --shadow-ruya-xs: var(--ruya-shadow-xs);
+  --shadow-ruya-sm: var(--ruya-shadow-sm);
+  --shadow-ruya: var(--ruya-shadow-md);
+  --shadow-ruya-lg: var(--ruya-shadow-lg);
+
+  /* Motion */
+  --ease-ruya: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-ruya-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --------------------------------------------------------------------------
+   DAWN — 05:00–07:59 · quiet, soft, awakening
+   -------------------------------------------------------------------------- */
+[data-theme='dawn'] {
+  --ruya-background: #fdf6ee;
+  --ruya-background-subtle: #f8ede0;
+  --ruya-surface: #fffcf8;
+  --ruya-surface-elevated: #fffefc;
+  --ruya-surface-sunken: #f7ebde;
+  --ruya-chrome: rgb(253 246 238 / 0.82);
+
+  --ruya-text: #1a1512;
+  --ruya-text-muted: #5c5249;
+  --ruya-text-subtle: #726557;
+
+  --ruya-border: #eadccb;
+  --ruya-border-strong: #d6c2a9;
+
+  --ruya-accent: #b4864a;
+  --ruya-accent-soft: #f6e7d6;
+  --ruya-accent-strong: #8a6130;
+
+  --ruya-primary: #1c1712;
+  --ruya-primary-hover: #302820;
+  --ruya-primary-text: #fdf8f2;
+
+  --ruya-danger: #a4423a;
+  --ruya-danger-soft: #f8e3df;
+  --ruya-danger-strong: #8a332c;
+  --ruya-danger-text: #ffffff;
+  --ruya-success: #4a6b4f;
+  --ruya-success-soft: #e4ede2;
+  --ruya-warning: #96661f;
+  --ruya-warning-soft: #f7ead2;
+
+  --ruya-ring: rgb(180 134 74 / 0.5);
+  --ruya-overlay: rgb(26 21 18 / 0.42);
+  --ruya-skeleton-sheen: rgb(255 255 255 / 0.65);
+
+  --ruya-shadow-xs: 0 1px 2px rgb(74 52 26 / 0.05);
+  --ruya-shadow-sm: 0 1px 2px rgb(74 52 26 / 0.05), 0 4px 12px -6px rgb(74 52 26 / 0.12);
+  --ruya-shadow-md: 0 1px 2px rgb(74 52 26 / 0.04), 0 12px 32px -18px rgb(74 52 26 / 0.22);
+  --ruya-shadow-lg: 0 2px 4px rgb(74 52 26 / 0.05), 0 28px 60px -28px rgb(74 52 26 / 0.28);
+}
+
+/* --------------------------------------------------------------------------
+   DAY — 08:00–16:59 · clean, calm, focused
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme='day'] {
+  --ruya-background: #faf7f1;
+  --ruya-background-subtle: #f4efe5;
+  --ruya-surface: #ffffff;
+  --ruya-surface-elevated: #ffffff;
+  --ruya-surface-sunken: #f5f1e8;
+  --ruya-chrome: rgb(250 247 241 / 0.82);
+
+  --ruya-text: #16150f;
+  --ruya-text-muted: #56534a;
+  --ruya-text-subtle: #6f6a5b;
+
+  --ruya-border: #e6e0d3;
+  --ruya-border-strong: #cec5b0;
+
+  --ruya-accent: #b08a46;
+  --ruya-accent-soft: #f1e7d3;
+  --ruya-accent-strong: #85652c;
+
+  --ruya-primary: #17160f;
+  --ruya-primary-hover: #2b2921;
+  --ruya-primary-text: #fbf9f4;
+
+  --ruya-danger: #a03c34;
+  --ruya-danger-soft: #f7e5e2;
+  --ruya-danger-strong: #862f28;
+  --ruya-danger-text: #ffffff;
+  --ruya-success: #46664b;
+  --ruya-success-soft: #e6ece3;
+  --ruya-warning: #8d6220;
+  --ruya-warning-soft: #f6ead4;
+
+  --ruya-ring: rgb(23 22 15 / 0.42);
+  --ruya-overlay: rgb(24 21 15 / 0.42);
+  --ruya-skeleton-sheen: rgb(255 255 255 / 0.7);
+
+  --ruya-shadow-xs: 0 1px 2px rgb(38 32 18 / 0.05);
+  --ruya-shadow-sm: 0 1px 2px rgb(38 32 18 / 0.05), 0 4px 12px -6px rgb(38 32 18 / 0.1);
+  --ruya-shadow-md: 0 1px 2px rgb(38 32 18 / 0.04), 0 12px 32px -18px rgb(38 32 18 / 0.2);
+  --ruya-shadow-lg: 0 2px 4px rgb(38 32 18 / 0.05), 0 28px 60px -28px rgb(38 32 18 / 0.24);
+}
+
+/* --------------------------------------------------------------------------
+   DUSK — 17:00–19:59 · reflective, warm, transitioning
+   -------------------------------------------------------------------------- */
+[data-theme='dusk'] {
+  --ruya-background: #f6efe3;
+  --ruya-background-subtle: #efe6d6;
+  --ruya-surface: #fdf9f1;
+  --ruya-surface-elevated: #fffdf8;
+  --ruya-surface-sunken: #ede2cf;
+  --ruya-chrome: rgb(246 239 227 / 0.84);
+
+  --ruya-text: #1b1710;
+  --ruya-text-muted: #554c40;
+  --ruya-text-subtle: #6d6353;
+
+  --ruya-border: #e2d6c1;
+  --ruya-border-strong: #c9b795;
+
+  --ruya-accent: #a9762f;
+  --ruya-accent-soft: #f0e0c6;
+  --ruya-accent-strong: #7f5720;
+
+  --ruya-primary: #1f1a11;
+  --ruya-primary-hover: #332b1d;
+  --ruya-primary-text: #fbf7ef;
+
+  --ruya-danger: #9c3f33;
+  --ruya-danger-soft: #f6e2da;
+  --ruya-danger-strong: #813127;
+  --ruya-danger-text: #fffdf8;
+  --ruya-success: #4a6349;
+  --ruya-success-soft: #e5e9df;
+  --ruya-warning: #8a5c1c;
+  --ruya-warning-soft: #f5e7cd;
+
+  --ruya-ring: rgb(169 118 47 / 0.5);
+  --ruya-overlay: rgb(28 22 14 / 0.45);
+  --ruya-skeleton-sheen: rgb(255 255 255 / 0.55);
+
+  --ruya-shadow-xs: 0 1px 2px rgb(62 42 18 / 0.06);
+  --ruya-shadow-sm: 0 1px 2px rgb(62 42 18 / 0.06), 0 4px 14px -6px rgb(62 42 18 / 0.14);
+  --ruya-shadow-md: 0 1px 2px rgb(62 42 18 / 0.05), 0 14px 34px -18px rgb(62 42 18 / 0.24);
+  --ruya-shadow-lg: 0 2px 4px rgb(62 42 18 / 0.06), 0 30px 64px -28px rgb(62 42 18 / 0.3);
+}
+
+/* --------------------------------------------------------------------------
+   NIGHT — 20:00–04:59 · deep, peaceful, intimate
+   -------------------------------------------------------------------------- */
+[data-theme='night'] {
+  --ruya-background: #0d0e12;
+  --ruya-background-subtle: #12141a;
+  --ruya-surface: #15171d;
+  --ruya-surface-elevated: #1c1f27;
+  --ruya-surface-sunken: #0a0b0e;
+  --ruya-chrome: rgb(13 14 18 / 0.82);
+
+  --ruya-text: #f2efe8;
+  --ruya-text-muted: #a9a79f;
+  --ruya-text-subtle: #8e8c85;
+
+  --ruya-border: #272b34;
+  --ruya-border-strong: #3b4049;
+
+  --ruya-accent: #c9a961;
+  --ruya-accent-soft: #2a2418;
+  --ruya-accent-strong: #dcbe7d;
+
+  --ruya-primary: #c9a961;
+  --ruya-primary-hover: #d8bc79;
+  --ruya-primary-text: #14150f;
+
+  --ruya-danger: #e09186;
+  --ruya-danger-soft: #2c1a18;
+  --ruya-danger-strong: #f0aca2;
+  --ruya-danger-text: #14150f;
+  --ruya-success: #9dc0a1;
+  --ruya-success-soft: #16211a;
+  --ruya-warning: #dcc07f;
+  --ruya-warning-soft: #262013;
+
+  --ruya-ring: rgb(201 169 97 / 0.55);
+  --ruya-overlay: rgb(4 5 7 / 0.68);
+  --ruya-skeleton-sheen: rgb(255 255 255 / 0.06);
+
+  --ruya-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --ruya-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px -6px rgb(0 0 0 / 0.5);
+  --ruya-shadow-md: 0 1px 2px rgb(0 0 0 / 0.35), 0 16px 36px -20px rgb(0 0 0 / 0.7);
+  --ruya-shadow-lg: 0 2px 6px rgb(0 0 0 / 0.4), 0 32px 68px -30px rgb(0 0 0 / 0.8);
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+@layer base {
+  :root {
+    /* Mapped from next/font in app/layout.tsx, with resilient fallbacks. */
+    --ruya-font-sans: var(--font-ruya-sans), ui-sans-serif, system-ui, -apple-system,
+      'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --ruya-font-serif: var(--font-ruya-serif), 'Iowan Old Style', 'Palatino Linotype',
+      'Book Antiqua', Georgia, 'Times New Roman', serif;
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-color: var(--ruya-border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--ruya-background);
+    color: var(--ruya-text);
+    font-family: var(--ruya-font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.62;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+    min-height: 100dvh;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Logical properties keep RTL (Arabic) correct without extra rules. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 500;
+    color: var(--ruya-text);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--ruya-accent-soft);
+    color: var(--ruya-text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ruya-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ruya-text-subtle);
+    opacity: 1;
+  }
+
+  /* Native controls follow the atmosphere. */
+  :root {
+    color-scheme: light;
+  }
+
+  [data-theme='night'] {
+    color-scheme: dark;
+  }
+
+  [dir='rtl'] body {
+    font-family: var(--ruya-font-sans);
+  }
+
+  /* Slim, atmospheric scrollbars on pointer devices. */
+  @media (pointer: fine) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--ruya-border-strong) transparent;
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--ruya-border-strong);
+      border: 3px solid transparent;
+      background-clip: content-box;
+      border-radius: 999px;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Atmosphere — four cross-fading light layers.
+   Only these four elements transition continuously, so switching atmosphere
+   never animates the whole DOM.
+   -------------------------------------------------------------------------- */
+.ruya-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 800ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
+}
+
+.ruya-atmosphere[data-atmosphere='dawn'] {
+  background-image:
+    radial-gradient(115% 75% at 12% -12%, rgb(250 219 186 / 0.85) 0%, transparent 58%),
+    radial-gradient(85% 60% at 102% -4%, rgb(247 227 205 / 0.7) 0%, transparent 55%);
+}
+
+.ruya-atmosphere[data-atmosphere='day'] {
+  background-image:
+    radial-gradient(120% 65% at 50% -18%, rgb(240 232 214 / 0.7) 0%, transparent 60%),
+    radial-gradient(70% 50% at 100% 0%, rgb(244 238 226 / 0.55) 0%, transparent 55%);
+}
+
+.ruya-atmosphere[data-atmosphere='dusk'] {
+  background-image:
+    radial-gradient(120% 80% at 88% -14%, rgb(242 213 172 / 0.8) 0%, transparent 55%),
+    radial-gradient(95% 70% at -8% 6%, rgb(235 216 187 / 0.7) 0%, transparent 58%);
+}
+
+.ruya-atmosphere[data-atmosphere='night'] {
+  background-image:
+    radial-gradient(120% 78% at 18% -12%, rgb(30 33 48 / 0.9) 0%, transparent 60%),
+    radial-gradient(85% 58% at 104% -2%, rgb(48 40 24 / 0.55) 0%, transparent 55%);
+}
+
+[data-theme='dawn'] .ruya-atmosphere[data-atmosphere='dawn'],
+[data-theme='day'] .ruya-atmosphere[data-atmosphere='day'],
+[data-theme='dusk'] .ruya-atmosphere[data-atmosphere='dusk'],
+[data-theme='night'] .ruya-atmosphere[data-atmosphere='night'] {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Atmosphere change transition
+   Applied for ~900ms around an actual theme change only, so hover/active
+   transitions are never hijacked.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  html.ruya-theme-transition,
+  html.ruya-theme-transition *,
+  html.ruya-theme-transition *::before,
+  html.ruya-theme-transition *::after {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow,
+      outline-color, text-decoration-color, background-image;
+    transition-duration: 720ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-delay: 0ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  html.ruya-theme-transition,
+  html.ruya-theme-transition *,
+  html.ruya-theme-transition *::before,
+  html.ruya-theme-transition *::after {
+    transition-duration: 1ms !important;
+  }
+
+  .ruya-atmosphere {
+    transition-duration: 1ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Utilities
+   -------------------------------------------------------------------------- */
+@layer utilities {
+  .ruya-prose {
+    color: var(--ruya-text);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+
+  .ruya-prose p + p {
+    margin-top: 0.85em;
+  }
+
+  .ruya-eyebrow {
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--ruya-text-subtle);
+  }
+
+  .ruya-serif {
+    font-family: var(--ruya-font-serif);
+    font-weight: 400;
+  }
+
+  .ruya-safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .ruya-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Bottom navigation height + device safe area, used to pad page content. */
+  .ruya-mobile-nav-offset {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .ruya-hairline {
+    border-color: var(--ruya-border);
+  }
+
+  .ruya-grid-fade {
+    mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  }
+
+  /* Horizontal chip rails: scrollable, no visible scrollbar, no page overflow */
+  .ruya-rail {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0.125rem;
+  }
+
+  .ruya-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ruya-rail > * {
+    scroll-snap-align: start;
+    flex: 0 0 auto;
+  }
+
+  .ruya-skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--ruya-surface-sunken);
+    border-radius: var(--radius-ruya-sm);
+  }
+
+  .ruya-skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      var(--ruya-skeleton-sheen),
+      transparent
+    );
+    animation: ruya-shimmer 1.7s infinite;
+  }
+
+  .animate-ruya-fade-in {
+    animation: ruya-fade-in 460ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  .animate-ruya-rise {
+    animation: ruya-rise 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  .animate-ruya-scale-in {
+    animation: ruya-scale-in 200ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  .animate-ruya-fade-out {
+    animation: ruya-fade-out 180ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  .animate-ruya-sheet-in {
+    animation: ruya-sheet-in 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  .animate-ruya-sheet-out {
+    animation: ruya-sheet-out 220ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  .ruya-stagger > * {
+    animation: ruya-rise 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  .ruya-stagger > *:nth-child(1) { animation-delay: 0ms; }
+  .ruya-stagger > *:nth-child(2) { animation-delay: 60ms; }
+  .ruya-stagger > *:nth-child(3) { animation-delay: 120ms; }
+  .ruya-stagger > *:nth-child(4) { animation-delay: 180ms; }
+  .ruya-stagger > *:nth-child(5) { animation-delay: 240ms; }
+  .ruya-stagger > *:nth-child(6) { animation-delay: 300ms; }
+
+  .ruya-shimmer-text {
+    background-image: linear-gradient(
+      90deg,
+      var(--ruya-text-subtle) 0%,
+      var(--ruya-text) 45%,
+      var(--ruya-text-subtle) 90%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: ruya-text-shimmer 2.6s linear infinite;
+  }
+}
+
+@keyframes ruya-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ruya-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ruya-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ruya-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ruya-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ruya-text-shimmer {
+  from {
+    background-position: 140% 0;
+  }
+  to {
+    background-position: -40% 0;
+  }
+}
+
+@keyframes ruya-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ruya-sheet-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

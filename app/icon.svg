@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="RUYA">
+  <rect width="32" height="32" rx="7.5" fill="#17160F" />
+  <rect x="0.6" y="0.6" width="30.8" height="30.8" rx="7" fill="none" stroke="#C9A961" stroke-opacity="0.35" stroke-width="1.2" />
+  <g fill="none" stroke="#C9A961" stroke-width="2.4" stroke-linecap="square">
+    <path d="M11 23.2V9.4h5.2a3.7 3.7 0 0 1 0 7.4H11" />
+    <path d="M15.4 16.8 20.8 23.2" />
+  </g>
+</svg>
