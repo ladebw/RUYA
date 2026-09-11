@@ -1,69 +1,52 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ChevronRight, Shield, User } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { UserAvatar } from '@/components/ui/primitives';
 import { Container, PageHeader } from '@/components/layout/page-header';
 import { SignOutButton } from '@/features/auth/components/sign-out-button';
-import { PROFILE_SECTIONS, SettingsNav } from '@/features/settings/settings-nav';
+import { AccountForm } from '@/features/profile/account-form';
+import { LanguagePicker } from '@/features/settings/language-picker';
+import { DeleteAccountCard, ExportDataCard } from '@/features/settings/data-controls';
+import { ThemePreferencePicker } from '@/features/theme/theme-preference-picker';
 import { getLocaleContext } from '@/lib/i18n/server';
 import { formatDate } from '@/lib/utils';
 import { requireUser } from '@/services/auth/session';
-import { getDreamStats } from '@/services/dreams/service';
-import { getUsageOverview } from '@/services/usage/service';
 
 export const metadata: Metadata = { title: 'Profile' };
 
+/**
+ * Profile — the whole of settings.
+ *
+ * Account, language, appearance, privacy and data, and the way out. Nothing
+ * about subscriptions, notifications or how readings are produced appears
+ * here, because none of it is something a reader needs to decide.
+ */
 export default async function ProfilePage() {
   const user = await requireUser('/profile');
   const { t, locale } = await getLocaleContext();
 
-  const [stats, usage] = await Promise.all([
-    getDreamStats(user.id),
-    getUsageOverview(user.id, user.tier, user.role),
-  ]);
-
   return (
-    <Container size="narrow" className="space-y-7 py-6 sm:py-9">
+    <Container size="narrow" className="space-y-9 py-8 sm:py-12">
       <PageHeader eyebrow={t('profile.title')} title={user.name} />
 
-      {/* Identity ---------------------------------------------------------- */}
+      {/* Identity */}
       <Card variant="elevated" padding="lg">
         <div className="flex items-center gap-4">
           <UserAvatar name={user.name} src={user.image} className="size-14" />
-
           <div className="min-w-0 flex-1">
             <p className="truncate text-subheading font-medium text-foreground">{user.name}</p>
             <p className="truncate text-small text-muted">{user.email}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <Badge variant={user.tier === 'PLUS' ? 'accent' : 'default'}>
-                {user.tier === 'PLUS' ? t('subscription.plus') : t('subscription.free')}
-              </Badge>
-              {user.role === 'ADMIN' ? (
-                <Badge variant="solid">
-                  <Shield className="me-1 size-3" aria-hidden="true" />
-                  {t('admin.title')}
-                </Badge>
+              {user.tier === 'PLUS' ? (
+                <Badge variant="accent">{t('subscription.plus')}</Badge>
               ) : null}
-              {!user.emailVerified ? <Badge variant="warning">{t('auth.verifyEmailTitle')}</Badge> : null}
+              {!user.emailVerified ? (
+                <Badge variant="warning">{t('auth.verifyEmailTitle')}</Badge>
+              ) : null}
             </div>
-          </div>
-        </div>
-
-        <div className="mt-5 grid grid-cols-3 gap-3 border-t border-border pt-4">
-          <div>
-            <p className="ruya-eyebrow">{t('nav.dreams')}</p>
-            <p className="mt-1 text-subheading tabular-nums text-foreground">{stats.total}</p>
-          </div>
-          <div>
-            <p className="ruya-eyebrow">{t('dreams.filterInterpreted')}</p>
-            <p className="mt-1 text-subheading tabular-nums text-foreground">{stats.interpreted}</p>
-          </div>
-          <div>
-            <p className="ruya-eyebrow">{t('home.dreamStreak')}</p>
-            <p className="mt-1 text-subheading tabular-nums text-foreground">{stats.currentStreak}</p>
           </div>
         </div>
 
@@ -72,47 +55,54 @@ export default async function ProfilePage() {
             date: formatDate(user.createdAt, locale, { month: 'long', year: 'numeric' }),
           })}
         </p>
-
-        {!user.emailVerified ? (
-          <p className="mt-3 rounded-ruya border border-warning/35 bg-warning-soft p-3 text-[0.6875rem] text-warning">
-            {t('auth.verifyEmailBody')}
-          </p>
-        ) : null}
       </Card>
 
-      {/* Usage ------------------------------------------------------------- */}
-      <Card variant="default" padding="md">
-        <p className="ruya-eyebrow mb-2">{t('subscription.usage')}</p>
-        <p className="text-body text-foreground">
-          {usage.interpretations.unlimited || usage.interpretations.limit === null
-            ? t('subscription.unlimited')
-            : t('subscription.interpretationsUsed', {
-                used: String(usage.interpretations.count),
-                limit: String(usage.interpretations.limit),
-              })}
-        </p>
-        <Link
-          href="/profile/subscription"
-          className="mt-2 inline-flex items-center gap-1 text-small font-medium text-accent-strong underline decoration-accent/40 underline-offset-4"
-        >
-          {t('subscription.title')}
-          <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
-        </Link>
-      </Card>
+      {/* Account */}
+      <section>
+        <h2 className="ruya-eyebrow mb-3">{t('settings.account')}</h2>
+        <Card variant="default" padding="lg">
+          <AccountForm name={user.name} image={user.image} />
+        </Card>
+      </section>
 
-      {/* Sections ---------------------------------------------------------- */}
-      <SettingsNav sections={PROFILE_SECTIONS} />
+      {/* Language */}
+      <section>
+        <h2 className="ruya-eyebrow mb-3">{t('settings.language')}</h2>
+        <Card variant="default" padding="lg">
+          <LanguagePicker />
+        </Card>
+      </section>
 
-      <div className="flex flex-wrap gap-2 border-t border-border pt-5">
+      {/* Appearance */}
+      <section>
+        <h2 className="ruya-eyebrow mb-3">{t('theme.sectionTitle')}</h2>
+        <Card variant="default" padding="lg">
+          <ThemePreferencePicker />
+        </Card>
+      </section>
+
+      {/* Privacy and data */}
+      <section className="space-y-3">
+        <h2 className="ruya-eyebrow">{t('settings.privacy')}</h2>
+        <ExportDataCard />
+        <DeleteAccountCard />
+      </section>
+
+      {/* Out */}
+      <section className="flex items-center justify-between gap-4 border-t border-border pt-7">
+        <SignOutButton className="text-body" />
         <Link
-          href="/profile/edit"
-          className="inline-flex items-center gap-1.5 text-small font-medium text-accent-strong underline decoration-accent/40 underline-offset-4"
+          href="/privacy"
+          className="inline-flex items-center gap-1.5 text-small text-subtle transition-colors hover:text-foreground"
         >
-          <User className="size-3.5" aria-hidden="true" />
-          {t('profile.editProfile')}
+          {t('legal.privacyTitle')}
         </Link>
-        <SignOutButton />
-      </div>
+      </section>
+
+      <p className="flex items-center gap-2 pb-4 text-[0.6875rem] text-subtle">
+        <LogOut className="size-3" aria-hidden="true" />
+        {t('landing.disclaimer')}
+      </p>
     </Container>
   );
 }

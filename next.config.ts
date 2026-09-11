@@ -53,6 +53,40 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react'],
   },
+  async redirects() {
+    /*
+     * Retired routes.
+     *
+     * These destinations no longer exist in the simplified product. They are
+     * redirected rather than left to 404 so existing links and bookmarks keep
+     * working. Nothing was dropped from the database to achieve this: the
+     * underlying models and services are untouched, so any of these can be
+     * restored by deleting a line here.
+     *
+     * `permanent: false` (307) is deliberate — during an active refactor a
+     * cached 308 in a browser is hard to undo.
+     */
+    return [
+      { source: '/interpret', destination: '/home', permanent: false },
+      { source: '/dreams', destination: '/history', permanent: false },
+      { source: '/dreams/:id', destination: '/reading/:id', permanent: false },
+      { source: '/symbols', destination: '/home', permanent: false },
+      { source: '/symbols/:slug', destination: '/home', permanent: false },
+      { source: '/insights', destination: '/history', permanent: false },
+      { source: '/intuition', destination: '/history', permanent: false },
+      { source: '/intuition/:path*', destination: '/history', permanent: false },
+      { source: '/journal', destination: '/history', permanent: false },
+      { source: '/search', destination: '/history', permanent: false },
+      { source: '/notifications', destination: '/home', permanent: false },
+      { source: '/settings', destination: '/profile', permanent: false },
+      { source: '/settings/:path*', destination: '/profile', permanent: false },
+      { source: '/profile/edit', destination: '/profile', permanent: false },
+      { source: '/profile/appearance', destination: '/profile', permanent: false },
+      { source: '/profile/subscription', destination: '/profile', permanent: false },
+      { source: '/onboarding', destination: '/welcome', permanent: false },
+    ];
+  },
+
   async headers() {
     return [
       {

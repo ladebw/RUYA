@@ -516,7 +516,7 @@
 
   /* Bottom navigation height + device safe area, used to pad page content. */
   .ruya-mobile-nav-offset {
-    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
   }
 
   .ruya-hairline {
@@ -693,5 +693,33 @@
   to {
     opacity: 0;
     transform: translateY(10px);
+  }
+}
+/* --------------------------------------------------------------------------
+   Reading ceremony
+   A halo that breathes and a few symbol fragments drifting around it. Both are
+   slow and low-contrast on purpose: the ceremony should feel calm, not busy.
+   -------------------------------------------------------------------------- */
+@keyframes ruya-halo-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes ruya-fragment-float {
+  0%,
+  100% {
+    opacity: 0.18;
+    margin-top: 0;
+  }
+  50% {
+    opacity: 0.42;
+    margin-top: -0.5rem;
   }
 }

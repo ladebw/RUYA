@@ -30,11 +30,12 @@ const serif = Newsreader({
 export const metadata: Metadata = {
   metadataBase: new URL(clientEnv.appUrl),
   title: {
-    default: 'RUYA — Understand what your dreams are telling you',
+    default: 'RUYA — Bring RUYA what is on your mind',
     template: '%s · RUYA',
   },
   description:
-    'RUYA is a private dream journal and interpretation workspace. Record your dreams, discover recurring symbols, and explore meanings across psychological, classical and cultural traditions.',
+    
+    'A dream, a sign, a symbol, a number, a question you cannot shake. RUYA reads it against a library of old references and answers with its sources shown.',
   applicationName: 'RUYA',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
@@ -55,16 +56,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'RUYA',
-    title: 'RUYA — Understand what your dreams are telling you',
+    title: 'RUYA — Bring RUYA what is on your mind',
     description:
-      'A private dream journal with structured, reference-grounded interpretation.',
+      
+      'Readings grounded in old references, with the sources shown. Bring a dream, a sign, a symbol, a number or a question.',
     url: '/',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'RUYA — Understand what your dreams are telling you',
+    title: 'RUYA — Bring RUYA what is on your mind',
     description:
-      'A private dream journal with structured, reference-grounded interpretation.',
+      
+      'Readings grounded in old references, with the sources shown. Bring a dream, a sign, a symbol, a number or a question.',
   },
   robots: { index: true, follow: true },
 };

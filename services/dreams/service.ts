@@ -158,6 +158,10 @@ export interface CreateDreamInput {
   isDraft?: boolean;
   sleepQuality?: number | null;
   moodAfterWaking?: string | null;
+  /** Detected reading topic, kept internal. */
+  intent?: string | null;
+  /** Every detected topic, strongest first. */
+  topics?: string[];
 }
 
 export interface CreatedDreamEntities {
@@ -200,6 +204,8 @@ export async function createDreamWithEntities(
       isDraft: input.isDraft ?? false,
       wordCount: countWords(text),
       defaultStyle: input.style ?? 'BALANCED',
+      intent: input.intent ?? null,
+      topics: input.topics ?? [],
       sleepQuality: input.sleepQuality ?? null,
       moodAfterWaking: input.moodAfterWaking ?? null,
       symbols: {

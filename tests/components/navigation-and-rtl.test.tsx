@@ -13,7 +13,6 @@ import { I18nProvider } from '@/features/i18n/i18n-provider';
 import { Logo } from '@/components/brand/logo';
 import { PRIMARY_NAV } from '@/features/navigation/nav-items';
 import { getDictionary } from '@/lib/i18n/translate';
-import { LOCALE_DESCRIPTORS } from '@/lib/i18n/config';
 
 let currentPath = '/home';
 
@@ -23,76 +22,87 @@ afterEach(() => {
   document.documentElement.removeAttribute('lang');
 });
 
+function navLinks(): HTMLElement[] {
+  const nav = screen.getByRole('navigation', { name: getDictionary('en').nav.mainNavigation });
+  return within(nav).getAllByRole('link') as HTMLElement[];
+}
+
+function activeLinks(): HTMLElement[] {
+  return screen
+    .getAllByRole('link')
+    .filter((link) => link.getAttribute('aria-current') === 'page') as HTMLElement[];
+}
+
 describe('MobileBottomNav', () => {
-  it('renders exactly the five primary destinations', () => {
+  /**
+   * The simplified product has exactly three destinations. Symbols, insights,
+   * journal, intuition, search and notifications are no longer places you go —
+   * what was worth keeping from them now lives inside a reading.
+   */
+  it('renders exactly the three destinations', () => {
     render(<MobileBottomNav />);
 
-    const nav = screen.getByRole('navigation', { name: getDictionary('en').nav.mainNavigation });
-    const links = within(nav).getAllByRole('link');
-
-    expect(links).toHaveLength(5);
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    expect(navLinks().map((link) => link.getAttribute('href'))).toEqual([
       '/home',
-      '/dreams',
-      '/interpret',
-      '/insights',
+      '/history',
       '/profile',
     ]);
   });
 
-  it('marks the active destination for assistive technology', () => {
-    currentPath = '/dreams';
+  it('exposes no retired destinations', () => {
     render(<MobileBottomNav />);
+    const hrefs = navLinks().map((link) => link.getAttribute('href'));
 
-    const nav = screen.getByRole('navigation', { name: getDictionary('en').nav.mainNavigation });
-    const active = within(nav)
-      .getAllByRole('link')
-      .filter((link) => link.getAttribute('aria-current') === 'page');
-
-    expect(active).toHaveLength(1);
-    expect(active[0]?.getAttribute('href')).toBe('/dreams');
-  });
-
-  it('keeps a nested route highlighted on its parent tab', () => {
-    currentPath = '/dreams/abc123';
-    render(<MobileBottomNav />);
-
-    const active = screen
-      .getAllByRole('link')
-      .filter((link) => link.getAttribute('aria-current') === 'page');
-
-    expect(active[0]?.getAttribute('href')).toBe('/dreams');
-  });
-
-  it('highlights settings under the profile tab', () => {
-    currentPath = '/settings/notifications';
-    render(<MobileBottomNav />);
-
-    const active = screen
-      .getAllByRole('link')
-      .filter((link) => link.getAttribute('aria-current') === 'page');
-
-    expect(active[0]?.getAttribute('href')).toBe('/profile');
-  });
-
-  it('exposes a translated label for every destination', () => {
-    render(<MobileBottomNav />);
-
-    for (const item of PRIMARY_NAV) {
-      const key = item.labelKey.split('.').pop() as keyof (typeof LOCALE_DESCRIPTORS) extends never
-        ? never
-        : string;
-      void key;
+    for (const retired of [
+      '/symbols',
+      '/insights',
+      '/intuition',
+      '/journal',
+      '/search',
+      '/notifications',
+      '/settings',
+      '/dreams',
+      '/interpret',
+    ]) {
+      expect(hrefs).not.toContain(retired);
     }
+  });
+
+  it('marks the active destination for assistive technology', () => {
+    currentPath = '/history';
+    render(<MobileBottomNav />);
+
+    const active = activeLinks();
+    expect(active).toHaveLength(1);
+    expect(active[0]?.getAttribute('href')).toBe('/history');
+  });
+
+  it('keeps a reading highlighted under History', () => {
+    currentPath = '/reading/abc123';
+    render(<MobileBottomNav />);
+
+    const active = activeLinks();
+    expect(active).toHaveLength(1);
+    expect(active[0]?.getAttribute('href')).toBe('/history');
+  });
+
+  it('keeps profile sub-routes highlighted under Profile', () => {
+    currentPath = '/profile';
+    render(<MobileBottomNav />);
+    expect(activeLinks()[0]?.getAttribute('href')).toBe('/profile');
+  });
+
+  it('renders a translated label for every destination', () => {
+    render(<MobileBottomNav />);
 
     expect(screen.getByText(getDictionary('en').nav.home)).toBeTruthy();
-    expect(screen.getByText(getDictionary('en').nav.interpret)).toBeTruthy();
+    expect(screen.getByText(getDictionary('en').nav.history)).toBeTruthy();
+    expect(screen.getByText(getDictionary('en').nav.profile)).toBeTruthy();
   });
 
-  it('hides the interpret tab when the feature is switched off', () => {
-    render(<MobileBottomNav showInterpret={false} />);
-    const links = screen.getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('href'))).not.toContain('/interpret');
+  it('keeps every navigation item reachable by its declared route', () => {
+    // Guards against PRIMARY_NAV drifting away from what is actually rendered.
+    expect(PRIMARY_NAV.map((item) => item.href)).toEqual(['/home', '/history', '/profile']);
   });
 });
 
@@ -132,8 +142,19 @@ describe('I18nProvider and right-to-left layout', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByText(getDictionary('fr').nav.dreams)).toBeTruthy();
-    expect(screen.queryByText(getDictionary('en').nav.dreams)).toBeNull();
+    expect(screen.getByText(getDictionary('fr').nav.history)).toBeTruthy();
+    expect(screen.queryByText(getDictionary('en').nav.history)).toBeNull();
+  });
+
+  it('renders Arabic navigation right-to-left without losing the labels', () => {
+    render(
+      <I18nProvider locale="ar">
+        <MobileBottomNav />
+      </I18nProvider>,
+    );
+
+    expect(document.documentElement.getAttribute('dir')).toBe('rtl');
+    expect(screen.getByText(getDictionary('ar').nav.home)).toBeTruthy();
   });
 });
 

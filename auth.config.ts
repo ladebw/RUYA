@@ -63,22 +63,16 @@ export const authConfig = {
       const isLoggedIn = Boolean(auth?.user);
       const { pathname } = request.nextUrl;
 
+      // The three destinations, plus the reading a History row opens.
       const isAppRoute =
         pathname.startsWith('/home') ||
-        pathname.startsWith('/dreams') ||
-        pathname.startsWith('/interpret') ||
-        pathname.startsWith('/insights') ||
-        pathname.startsWith('/symbols') ||
-        pathname.startsWith('/intuition') ||
-        pathname.startsWith('/journal') ||
-        pathname.startsWith('/profile') ||
-        pathname.startsWith('/settings') ||
-        pathname.startsWith('/notifications') ||
-        pathname.startsWith('/search');
+        pathname.startsWith('/history') ||
+        pathname.startsWith('/reading') ||
+        pathname.startsWith('/profile');
 
       if (isAppRoute) return isLoggedIn;
 
-      if (pathname.startsWith('/onboarding')) return isLoggedIn;
+      if (pathname.startsWith('/welcome')) return isLoggedIn;
 
       if (pathname.startsWith('/admin')) {
         return isLoggedIn && auth?.user?.role === 'ADMIN';

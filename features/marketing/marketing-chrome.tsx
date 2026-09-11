@@ -18,7 +18,6 @@ export function MarketingHeader({ signedIn }: MarketingHeaderProps) {
   const [open, setOpen] = useState(false);
 
   const links = [
-    { href: '/symbols', label: t('nav.symbols') },
     { href: '/about', label: t('legal.aboutTitle') },
     { href: '/privacy', label: t('legal.privacyTitle') },
     { href: '/help', label: t('legal.helpTitle') },

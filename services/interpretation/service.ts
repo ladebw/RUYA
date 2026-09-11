@@ -54,6 +54,12 @@ export interface InterpretDreamInput {
   tier: 'FREE' | 'PLUS';
   role?: 'USER' | 'ADMIN';
   source?: 'TEXT' | 'VOICE' | 'IMAGE';
+  /**
+   * Traditions to favour during retrieval, on top of the style's own bias.
+   * The simplified reading pipeline routes by detected topic through this,
+   * without changing how a style itself is interpreted.
+   */
+  preferredTraditions?: Tradition[];
 }
 
 /**
@@ -119,7 +125,13 @@ export async function interpretDream(input: InterpretDreamInput): Promise<Interp
   const safety = assessDreamSafety(dream.content);
 
   // --- 5–6: retrieval ------------------------------------------------------
-  const preferredTraditions = (STYLE_TRADITION_BIAS[style] ?? []) as Tradition[];
+  // The style's own bias, widened by whatever topic routing the caller supplied.
+  const preferredTraditions = Array.from(
+    new Set([
+      ...((STYLE_TRADITION_BIAS[style] ?? []) as Tradition[]),
+      ...(input.preferredTraditions ?? []),
+    ]),
+  );
   let passages: RetrievedPassage[] = [];
 
   const retrievalEnabled = await getSetting('referenceRetrievalEnabled');

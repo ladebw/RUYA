@@ -3,16 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Activity,
-  BarChart3,
   BookMarked,
   Compass,
-  CreditCard,
-  Flag,
   LayoutDashboard,
   Moon,
   Settings,
-  ShieldAlert,
   Sparkles,
   Users,
   type LucideIcon,
@@ -31,6 +26,14 @@ interface AdminNavItem {
   labelKey: string;
 }
 
+/**
+ * Administrator navigation.
+ *
+ * Reduced to the sections that currently do work. Subscriptions, content
+ * feature flags, reports, analytics and system were hidden from the panel —
+ * their pages still exist and are reachable by URL, but they were surfacing
+ * unfinished or unoperational surface area.
+ */
 const ADMIN_NAV: AdminNavItem[] = [
   { href: '/admin', exact: true, icon: LayoutDashboard, labelKey: 'admin.overview' },
   { href: '/admin/users', icon: Users, labelKey: 'admin.users' },
@@ -38,12 +41,7 @@ const ADMIN_NAV: AdminNavItem[] = [
   { href: '/admin/ai', icon: Sparkles, labelKey: 'admin.ai' },
   { href: '/admin/references', icon: BookMarked, labelKey: 'admin.references' },
   { href: '/admin/symbols', icon: Compass, labelKey: 'admin.symbols' },
-  { href: '/admin/subscriptions', icon: CreditCard, labelKey: 'admin.subscriptions' },
-  { href: '/admin/content', icon: Flag, labelKey: 'admin.content' },
-  { href: '/admin/reports', icon: ShieldAlert, labelKey: 'admin.reports' },
-  { href: '/admin/analytics', icon: BarChart3, labelKey: 'admin.analytics' },
   { href: '/admin/settings', icon: Settings, labelKey: 'admin.settings' },
-  { href: '/admin/system', icon: Activity, labelKey: 'admin.system' },
 ];
 
 function isActive(pathname: string, item: AdminNavItem): boolean {

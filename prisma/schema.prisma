@@ -253,6 +253,7 @@ model User {
   auditLogs       AdminAuditLog[]      @relation("AuditActor")
   uploadedDocs    ReferenceDocument[]  @relation("DocumentUploader")
   analyticsEvents AnalyticsEvent[]
+  readingMessages ReadingMessage[]
 
   @@index([role])
   @@index([tier])
@@ -351,6 +352,12 @@ model Dream {
   embedding Float[] @default([])
   embeddingModel String?
 
+  /// Topic RUYA detected in the writing ('dream', 'astrology', 'tarot', ...).
+  /// Internal only — the reader is never asked to choose one.
+  intent String?
+  /// Every topic that fired, strongest first.
+  topics String[] @default([])
+
   defaultStyle InterpretationStyle @default(BALANCED)
 
   createdAt DateTime @default(now())
@@ -364,6 +371,7 @@ model Dream {
   relationsA      DreamRelation[]      @relation("DreamA")
   relationsB      DreamRelation[]      @relation("DreamB")
   journalEntries  JournalEntry[]
+  messages        ReadingMessage[]
 
   @@index([userId, dreamDate(sort: Desc)])
   @@index([userId, isFavorite])
@@ -507,6 +515,50 @@ model DreamRelation {
 
   @@unique([dreamAId, dreamBId])
   @@index([userId, similarity(sort: Desc)])
+}
+
+// ---------------------------------------------------------------------------
+// Follow-up conversation
+// ---------------------------------------------------------------------------
+
+/// A follow-up exchange attached to a reading.
+///
+/// The conversation is always anchored to the reading it grew out of: its
+/// stored interpretation and the reference passages retrieved for it are the
+/// starting context, which is what keeps RUYA from behaving like a general
+/// chatbot.
+model ReadingMessage {
+  id      String @id @default(cuid())
+  userId  String
+  /// The reading this message belongs to (the `Dream` row holding the writing).
+  dreamId String
+
+  role    ReadingMessageRole
+  content String
+
+  /// Topics detected in the question, so the UI can show how it was routed.
+  topics String[] @default([])
+
+  /// Reference passages used to answer, stored so the conversation keeps its
+  /// citations even if the library changes later.
+  citations Json?
+
+  provider String?
+  model    String?
+  latencyMs Int    @default(0)
+
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dream Dream @relation(fields: [dreamId], references: [id], onDelete: Cascade)
+
+  @@index([dreamId, createdAt])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+enum ReadingMessageRole {
+  USER
+  RUYA
 }
 
 // ---------------------------------------------------------------------------
