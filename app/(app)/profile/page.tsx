@@ -4,8 +4,7 @@ import { History } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { UserAvatar } from '@/components/ui/primitives';
-import { Container, PageHeader } from '@/components/layout/page-header';
+import { Container } from '@/components/layout/page-header';
 import { SignOutButton } from '@/features/auth/components/sign-out-button';
 import { AccountForm } from '@/features/profile/account-form';
 import { ProfileRow } from '@/features/profile/profile-row';
@@ -21,9 +20,11 @@ export const metadata: Metadata = { title: 'Profile' };
 /**
  * Profile — the whole of settings.
  *
- * Account, reading history, appearance, language, privacy and data, and the
- * way out. Sign out sits in its own section above the destructive controls, so
- * it is never mistaken for one of them.
+ * There is no page heading and no avatar: being here already means you are on
+ * your profile, and RUYA identifies you by initials. The account block states
+ * which account this is, then the controls follow in the order they are likely
+ * to be needed. Sign out sits in its own section above the destructive
+ * controls, so it is never mistaken for one of them.
  */
 export default async function ProfilePage() {
   const user = await requireUser('/profile');
@@ -31,38 +32,34 @@ export default async function ProfilePage() {
 
   return (
     <Container size="narrow" className="space-y-9 py-8 sm:py-12">
-      <PageHeader eyebrow={t('profile.title')} title={user.name} />
-
-      {/* Identity */}
-      <Card variant="elevated" padding="lg">
-        <div className="flex items-center gap-4">
-          <UserAvatar name={user.name} src={user.image} className="size-14" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-subheading font-medium text-foreground">{user.name}</p>
-            <p className="truncate text-small text-muted">{user.email}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              {user.tier === 'PLUS' ? (
-                <Badge variant="accent">{t('subscription.plus')}</Badge>
-              ) : null}
-              {!user.emailVerified ? (
-                <Badge variant="warning">{t('auth.verifyEmailTitle')}</Badge>
-              ) : null}
-            </div>
-          </div>
-        </div>
-
-        <p className="mt-4 text-[0.6875rem] text-subtle">
-          {t('profile.memberSince', {
-            date: formatDate(user.createdAt, locale, { month: 'long', year: 'numeric' }),
-          })}
-        </p>
-      </Card>
-
       {/* Account */}
       <section>
         <h2 className="ruya-eyebrow mb-3">{t('settings.account')}</h2>
         <Card variant="default" padding="lg">
-          <AccountForm name={user.name} image={user.image} />
+          <dl className="mb-5 space-y-2.5 border-b border-border pb-5">
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="text-small text-subtle">{t('auth.email')}</dt>
+              <dd className="min-w-0 truncate text-small text-foreground">{user.email}</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="text-small text-subtle">{t('profile.memberSinceLabel')}</dt>
+              <dd className="text-small text-foreground">
+                {formatDate(user.createdAt, locale, { month: 'long', year: 'numeric' })}
+              </dd>
+            </div>
+            {user.tier === 'PLUS' || !user.emailVerified ? (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {user.tier === 'PLUS' ? (
+                  <Badge variant="accent">{t('subscription.plus')}</Badge>
+                ) : null}
+                {!user.emailVerified ? (
+                  <Badge variant="warning">{t('auth.verifyEmailTitle')}</Badge>
+                ) : null}
+              </div>
+            ) : null}
+          </dl>
+
+          <AccountForm name={user.name} />
         </Card>
       </section>
 

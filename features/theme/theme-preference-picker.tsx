@@ -84,7 +84,12 @@ export function ThemePreferencePicker() {
                 <span
                   className={cn(
                     'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors',
-                    selected ? 'border-accent bg-accent text-background' : 'border-border-strong',
+                    // Matches the checkbox and chip selected states: a solid
+                    // primary fill with its paired foreground, which clears AA
+                    // in both themes. Gold on gold did not.
+                    selected
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border-strong',
                   )}
                   aria-hidden="true"
                 >

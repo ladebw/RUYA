@@ -10,13 +10,8 @@ import { EMPTY_FORM_STATE } from '@/features/auth/form-state';
 import { useT } from '@/features/i18n/i18n-provider';
 import { updateAccountAction } from '@/features/profile/actions';
 
-export function AccountForm({
-  name,
-  image,
-}: {
-  name: string;
-  image: string | null;
-}) {
+/** Display name only — RUYA identifies the reader by initials. */
+export function AccountForm({ name }: { name: string }) {
   const t = useT();
   const [state, formAction, pending] = useActionState(updateAccountAction, EMPTY_FORM_STATE);
 
@@ -27,20 +22,6 @@ export function AccountForm({
         error={state.fieldErrors?.name ? t(state.fieldErrors.name) : undefined}
       >
         <Input name="name" defaultValue={name} required minLength={2} maxLength={80} />
-      </Field>
-
-      <Field
-        label={t('profile.changeAvatar')}
-        description={t('profile.avatarHint')}
-        error={state.fieldErrors?.image ? t(state.fieldErrors.image) : undefined}
-      >
-        <Input
-          name="image"
-          type="url"
-          defaultValue={image ?? ''}
-          placeholder="https://"
-          inputMode="url"
-        />
       </Field>
 
       <div className="flex items-center gap-3">
