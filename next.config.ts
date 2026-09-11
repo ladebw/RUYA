@@ -67,7 +67,6 @@ const nextConfig: NextConfig = {
      * cached 308 in a browser is hard to undo.
      */
     return [
-      { source: '/interpret', destination: '/home', permanent: false },
       { source: '/dreams', destination: '/history', permanent: false },
       { source: '/dreams/:id', destination: '/reading/:id', permanent: false },
       { source: '/symbols', destination: '/home', permanent: false },

@@ -96,53 +96,11 @@
 /* --------------------------------------------------------------------------
    DAWN — 05:00–07:59 · quiet, soft, awakening
    -------------------------------------------------------------------------- */
-[data-theme='dawn'] {
-  --ruya-background: #fdf6ee;
-  --ruya-background-subtle: #f8ede0;
-  --ruya-surface: #fffcf8;
-  --ruya-surface-elevated: #fffefc;
-  --ruya-surface-sunken: #f7ebde;
-  --ruya-chrome: rgb(253 246 238 / 0.82);
-
-  --ruya-text: #1a1512;
-  --ruya-text-muted: #5c5249;
-  --ruya-text-subtle: #726557;
-
-  --ruya-border: #eadccb;
-  --ruya-border-strong: #d6c2a9;
-
-  --ruya-accent: #b4864a;
-  --ruya-accent-soft: #f6e7d6;
-  --ruya-accent-strong: #8a6130;
-
-  --ruya-primary: #1c1712;
-  --ruya-primary-hover: #302820;
-  --ruya-primary-text: #fdf8f2;
-
-  --ruya-danger: #a4423a;
-  --ruya-danger-soft: #f8e3df;
-  --ruya-danger-strong: #8a332c;
-  --ruya-danger-text: #ffffff;
-  --ruya-success: #4a6b4f;
-  --ruya-success-soft: #e4ede2;
-  --ruya-warning: #96661f;
-  --ruya-warning-soft: #f7ead2;
-
-  --ruya-ring: rgb(180 134 74 / 0.5);
-  --ruya-overlay: rgb(26 21 18 / 0.42);
-  --ruya-skeleton-sheen: rgb(255 255 255 / 0.65);
-
-  --ruya-shadow-xs: 0 1px 2px rgb(74 52 26 / 0.05);
-  --ruya-shadow-sm: 0 1px 2px rgb(74 52 26 / 0.05), 0 4px 12px -6px rgb(74 52 26 / 0.12);
-  --ruya-shadow-md: 0 1px 2px rgb(74 52 26 / 0.04), 0 12px 32px -18px rgb(74 52 26 / 0.22);
-  --ruya-shadow-lg: 0 2px 4px rgb(74 52 26 / 0.05), 0 28px 60px -28px rgb(74 52 26 / 0.28);
-}
-
 /* --------------------------------------------------------------------------
-   DAY — 08:00–16:59 · clean, calm, focused
+   LIGHT — RUYA's canonical appearance
    -------------------------------------------------------------------------- */
 :root,
-[data-theme='day'] {
+[data-theme='light'] {
   --ruya-background: #faf7f1;
   --ruya-background-subtle: #f4efe5;
   --ruya-surface: #ffffff;
@@ -187,52 +145,10 @@
 /* --------------------------------------------------------------------------
    DUSK — 17:00–19:59 · reflective, warm, transitioning
    -------------------------------------------------------------------------- */
-[data-theme='dusk'] {
-  --ruya-background: #f6efe3;
-  --ruya-background-subtle: #efe6d6;
-  --ruya-surface: #fdf9f1;
-  --ruya-surface-elevated: #fffdf8;
-  --ruya-surface-sunken: #ede2cf;
-  --ruya-chrome: rgb(246 239 227 / 0.84);
-
-  --ruya-text: #1b1710;
-  --ruya-text-muted: #554c40;
-  --ruya-text-subtle: #6d6353;
-
-  --ruya-border: #e2d6c1;
-  --ruya-border-strong: #c9b795;
-
-  --ruya-accent: #a9762f;
-  --ruya-accent-soft: #f0e0c6;
-  --ruya-accent-strong: #7f5720;
-
-  --ruya-primary: #1f1a11;
-  --ruya-primary-hover: #332b1d;
-  --ruya-primary-text: #fbf7ef;
-
-  --ruya-danger: #9c3f33;
-  --ruya-danger-soft: #f6e2da;
-  --ruya-danger-strong: #813127;
-  --ruya-danger-text: #fffdf8;
-  --ruya-success: #4a6349;
-  --ruya-success-soft: #e5e9df;
-  --ruya-warning: #8a5c1c;
-  --ruya-warning-soft: #f5e7cd;
-
-  --ruya-ring: rgb(169 118 47 / 0.5);
-  --ruya-overlay: rgb(28 22 14 / 0.45);
-  --ruya-skeleton-sheen: rgb(255 255 255 / 0.55);
-
-  --ruya-shadow-xs: 0 1px 2px rgb(62 42 18 / 0.06);
-  --ruya-shadow-sm: 0 1px 2px rgb(62 42 18 / 0.06), 0 4px 14px -6px rgb(62 42 18 / 0.14);
-  --ruya-shadow-md: 0 1px 2px rgb(62 42 18 / 0.05), 0 14px 34px -18px rgb(62 42 18 / 0.24);
-  --ruya-shadow-lg: 0 2px 4px rgb(62 42 18 / 0.06), 0 30px 64px -28px rgb(62 42 18 / 0.3);
-}
-
 /* --------------------------------------------------------------------------
-   NIGHT — 20:00–04:59 · deep, peaceful, intimate
+   DARK — the same design system, lit from the other side
    -------------------------------------------------------------------------- */
-[data-theme='night'] {
+[data-theme='dark'] {
   --ruya-background: #0d0e12;
   --ruya-background-subtle: #12141a;
   --ruya-surface: #15171d;
@@ -357,7 +273,7 @@
     color-scheme: light;
   }
 
-  [data-theme='night'] {
+  [data-theme='dark'] {
     color-scheme: dark;
   }
 
@@ -391,8 +307,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   Atmosphere — four cross-fading light layers.
-   Only these four elements transition continuously, so switching atmosphere
+   Atmosphere — two cross-fading light layers.
+   Only these two elements transition continuously, so switching appearance
    never animates the whole DOM.
    -------------------------------------------------------------------------- */
 .ruya-atmosphere {
@@ -405,34 +321,20 @@
   will-change: opacity;
 }
 
-.ruya-atmosphere[data-atmosphere='dawn'] {
-  background-image:
-    radial-gradient(115% 75% at 12% -12%, rgb(250 219 186 / 0.85) 0%, transparent 58%),
-    radial-gradient(85% 60% at 102% -4%, rgb(247 227 205 / 0.7) 0%, transparent 55%);
-}
-
-.ruya-atmosphere[data-atmosphere='day'] {
+.ruya-atmosphere[data-atmosphere='light'] {
   background-image:
     radial-gradient(120% 65% at 50% -18%, rgb(240 232 214 / 0.7) 0%, transparent 60%),
     radial-gradient(70% 50% at 100% 0%, rgb(244 238 226 / 0.55) 0%, transparent 55%);
 }
 
-.ruya-atmosphere[data-atmosphere='dusk'] {
-  background-image:
-    radial-gradient(120% 80% at 88% -14%, rgb(242 213 172 / 0.8) 0%, transparent 55%),
-    radial-gradient(95% 70% at -8% 6%, rgb(235 216 187 / 0.7) 0%, transparent 58%);
-}
-
-.ruya-atmosphere[data-atmosphere='night'] {
+.ruya-atmosphere[data-atmosphere='dark'] {
   background-image:
     radial-gradient(120% 78% at 18% -12%, rgb(30 33 48 / 0.9) 0%, transparent 60%),
     radial-gradient(85% 58% at 104% -2%, rgb(48 40 24 / 0.55) 0%, transparent 55%);
 }
 
-[data-theme='dawn'] .ruya-atmosphere[data-atmosphere='dawn'],
-[data-theme='day'] .ruya-atmosphere[data-atmosphere='day'],
-[data-theme='dusk'] .ruya-atmosphere[data-atmosphere='dusk'],
-[data-theme='night'] .ruya-atmosphere[data-atmosphere='night'] {
+[data-theme='light'] .ruya-atmosphere[data-atmosphere='light'],
+[data-theme='dark'] .ruya-atmosphere[data-atmosphere='dark'] {
   opacity: 1;
 }
 

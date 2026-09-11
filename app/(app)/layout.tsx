@@ -19,7 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <I18nProvider locale={localeContext.locale}>
-      <AccountThemeSync accountPreference={parseThemePreference(user.themePreference)}>
+      <AccountThemeSync accountMode={parseThemePreference(user.themePreference)}>
         <div
           dir={localeContext.dir}
           lang={localeContext.locale}

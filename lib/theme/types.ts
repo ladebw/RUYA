@@ -1,43 +1,26 @@
 /**
- * RUYA time-aware atmosphere — shared types.
+ * RUYA's appearance model.
  *
- * `TimeTheme` is the resolved atmosphere applied to the document.
- * `ThemePreference` is what the user chose in Profile → Appearance.
- *
- * These types are intentionally free of React so they can be unit tested and
- * reused on the server.
+ * Two modes only. There is no automatic, time-based or ambient switching —
+ * the reader chooses Light or Dark and RUYA stays there.
  */
 
-export const TIME_THEMES = ['dawn', 'day', 'dusk', 'night'] as const;
+export const THEME_MODES = ['light', 'dark'] as const;
 
-export type TimeTheme = (typeof TIME_THEMES)[number];
+export type ThemeMode = (typeof THEME_MODES)[number];
 
-export const THEME_PREFERENCES = ['automatic', ...TIME_THEMES] as const;
+/** RUYA's canonical light appearance. */
+export const DEFAULT_THEME_MODE: ThemeMode = 'light';
 
-export type ThemePreference = (typeof THEME_PREFERENCES)[number];
+/** Used before a preference is known, and whenever storage is unavailable. */
+export const FALLBACK_THEME_MODE: ThemeMode = DEFAULT_THEME_MODE;
 
-export const DEFAULT_THEME_PREFERENCE: ThemePreference = 'automatic';
-
-/** Theme used when no clock information is available (e.g. SSR fallback). */
-export const FALLBACK_TIME_THEME: TimeTheme = 'day';
-
-export function isTimeTheme(value: unknown): value is TimeTheme {
-  return typeof value === 'string' && (TIME_THEMES as readonly string[]).includes(value);
+export function isThemeMode(value: unknown): value is ThemeMode {
+  return typeof value === 'string' && (THEME_MODES as readonly string[]).includes(value);
 }
 
-export function isThemePreference(value: unknown): value is ThemePreference {
-  return (
-    typeof value === 'string' && (THEME_PREFERENCES as readonly string[]).includes(value)
-  );
-}
-
-export interface TimeThemePeriod {
-  theme: TimeTheme;
-  /** Local hour (inclusive) at which the period starts. */
-  startHour: number;
-  /** Textual range shown in settings, e.g. `05:00 – 07:59`. */
-  rangeLabel: string;
+export interface ThemeModeDescriptor {
+  mode: ThemeMode;
   label: string;
-  mood: string;
   description: string;
 }

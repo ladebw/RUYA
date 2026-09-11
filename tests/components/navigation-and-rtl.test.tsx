@@ -39,12 +39,12 @@ describe('MobileBottomNav', () => {
    * journal, intuition, search and notifications are no longer places you go —
    * what was worth keeping from them now lives inside a reading.
    */
-  it('renders exactly the three destinations', () => {
+  it('renders exactly Home, Interpret and Profile', () => {
     render(<MobileBottomNav />);
 
     expect(navLinks().map((link) => link.getAttribute('href'))).toEqual([
       '/home',
-      '/history',
+      '/interpret',
       '/profile',
     ]);
   });
@@ -62,47 +62,62 @@ describe('MobileBottomNav', () => {
       '/notifications',
       '/settings',
       '/dreams',
-      '/interpret',
+      '/history',
     ]) {
       expect(hrefs).not.toContain(retired);
     }
   });
 
   it('marks the active destination for assistive technology', () => {
-    currentPath = '/history';
+    currentPath = '/profile';
     render(<MobileBottomNav />);
 
     const active = activeLinks();
     expect(active).toHaveLength(1);
-    expect(active[0]?.getAttribute('href')).toBe('/history');
+    expect(active[0]?.getAttribute('href')).toBe('/profile');
   });
 
-  it('keeps a reading highlighted under History', () => {
+  it('keeps a reading highlighted under Interpret', () => {
     currentPath = '/reading/abc123';
     render(<MobileBottomNav />);
 
     const active = activeLinks();
     expect(active).toHaveLength(1);
-    expect(active[0]?.getAttribute('href')).toBe('/history');
+    expect(active[0]?.getAttribute('href')).toBe('/interpret');
   });
 
-  it('keeps profile sub-routes highlighted under Profile', () => {
-    currentPath = '/profile';
+  it('keeps reading history highlighted under Profile', () => {
+    // History is no longer a tab; it is a row on Profile, so Profile stays lit.
+    currentPath = '/history';
     render(<MobileBottomNav />);
     expect(activeLinks()[0]?.getAttribute('href')).toBe('/profile');
+  });
+
+  it('marks the Interpret action as the primary destination', () => {
+    render(<MobileBottomNav />);
+
+    const primary = PRIMARY_NAV.filter((item) => item.primary === true);
+    expect(primary).toHaveLength(1);
+    expect(primary[0]?.href).toBe('/interpret');
+
+    // And it is rendered in the gold accent, not the neutral text colour.
+    const interpretLink = navLinks().find(
+      (link) => link.getAttribute('href') === '/interpret',
+    );
+    expect(interpretLink?.className).toContain('text-accent-strong');
   });
 
   it('renders a translated label for every destination', () => {
     render(<MobileBottomNav />);
 
     expect(screen.getByText(getDictionary('en').nav.home)).toBeTruthy();
-    expect(screen.getByText(getDictionary('en').nav.history)).toBeTruthy();
+    expect(screen.getByText(getDictionary('en').nav.interpret)).toBeTruthy();
     expect(screen.getByText(getDictionary('en').nav.profile)).toBeTruthy();
   });
 
   it('keeps every navigation item reachable by its declared route', () => {
     // Guards against PRIMARY_NAV drifting away from what is actually rendered.
-    expect(PRIMARY_NAV.map((item) => item.href)).toEqual(['/home', '/history', '/profile']);
+    expect(PRIMARY_NAV.map((item) => item.href)).toEqual(['/home', '/interpret', '/profile']);
   });
 });
 
@@ -142,8 +157,8 @@ describe('I18nProvider and right-to-left layout', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByText(getDictionary('fr').nav.history)).toBeTruthy();
-    expect(screen.queryByText(getDictionary('en').nav.history)).toBeNull();
+    expect(screen.getByText(getDictionary('fr').nav.interpret)).toBeTruthy();
+    expect(screen.queryByText(getDictionary('en').nav.interpret)).toBeNull();
   });
 
   it('renders Arabic navigation right-to-left without losing the labels', () => {

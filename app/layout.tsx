@@ -86,8 +86,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       dir="ltr"
-      data-theme="day"
-      data-theme-preference="automatic"
+      data-theme="light"
+      data-theme-preference="light"
       // The inline bootstrap script sets theme/lang/dir before paint.
       suppressHydrationWarning
       className={`${sans.variable} ${serif.variable}`}

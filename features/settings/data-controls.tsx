@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, Download, Eraser, ShieldCheck, Trash2 } from 'lucide-react';
+import { AlertTriangle, Download, Trash2 } from 'lucide-react';
 import { useActionState, useEffect, useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -19,11 +19,15 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
 import { EMPTY_FORM_STATE } from '@/features/auth/form-state';
 import { useT } from '@/features/i18n/i18n-provider';
-import {
-  clearMemoryAction,
-  deleteAccountAction,
-  exportDataAction,
-} from '@/features/settings/actions';
+import { deleteAccountAction, exportDataAction } from '@/features/settings/actions';
+
+/**
+ * Privacy and data controls.
+ *
+ * Two things only: take your writing with you, or remove the account entirely.
+ * The technical AI-personalisation controls that used to sit here were removed
+ * with the settings screens that hosted them.
+ */
 
 /** Download a complete JSON archive of the account. */
 export function ExportDataCard() {
@@ -55,7 +59,9 @@ export function ExportDataCard() {
     <Card variant="default" padding="lg">
       <div className="flex items-center gap-2.5">
         <Download className="size-4 text-accent-strong" aria-hidden="true" />
-        <h2 className="text-subheading font-medium text-foreground">{t('settings.exportData')}</h2>
+        <h3 className="text-subheading font-medium text-foreground">
+          {t('settings.exportData')}
+        </h3>
       </div>
       <p className="mt-2.5 text-small text-muted">{t('settings.exportHint')}</p>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -68,40 +74,6 @@ export function ExportDataCard() {
           </a>
         </Button>
       </div>
-    </Card>
-  );
-}
-
-/** Clears stored embeddings, relations and derived insights. */
-export function ClearMemoryCard() {
-  const t = useT();
-  const { toast } = useToast();
-  const [pending, startTransition] = useTransition();
-
-  return (
-    <Card variant="default" padding="lg">
-      <div className="flex items-center gap-2.5">
-        <Eraser className="size-4 text-accent-strong" aria-hidden="true" />
-        <h2 className="text-subheading font-medium text-foreground">{t('settings.clearMemory')}</h2>
-      </div>
-      <p className="mt-2.5 text-small text-muted">{t('settings.clearMemoryHint')}</p>
-      <Button
-        type="button"
-        variant="secondary"
-        className="mt-4"
-        loading={pending}
-        onClick={() =>
-          startTransition(async () => {
-            const result = await clearMemoryAction();
-            toast({
-              title: result.ok ? t('settings.memoryCleared') : t('common.somethingWentWrong'),
-              variant: result.ok ? 'success' : 'error',
-            });
-          })
-        }
-      >
-        {t('settings.clearMemory')}
-      </Button>
     </Card>
   );
 }
@@ -123,18 +95,13 @@ export function DeleteAccountCard() {
     <Card variant="default" padding="lg" className="border-danger/30">
       <div className="flex items-center gap-2.5">
         <AlertTriangle className="size-4 text-danger-strong" aria-hidden="true" />
-        <h2 className="text-subheading font-medium text-foreground">
+        <h3 className="text-subheading font-medium text-foreground">
           {t('settings.deleteAccountTitle')}
-        </h2>
+        </h3>
       </div>
       <p className="mt-2.5 text-small text-muted">{t('settings.deleteAccountBody')}</p>
 
-      <Button
-        type="button"
-        variant="dangerOutline"
-        className="mt-4"
-        onClick={() => setOpen(true)}
-      >
+      <Button type="button" variant="dangerOutline" className="mt-4" onClick={() => setOpen(true)}>
         <Trash2 className="size-4" aria-hidden="true" />
         {t('settings.deleteAccount')}
       </Button>
@@ -167,36 +134,6 @@ export function DeleteAccountCard() {
           </form>
         </DialogContent>
       </Dialog>
-    </Card>
-  );
-}
-
-export function PrivacyAssuranceCard() {
-  const t = useT();
-
-  const points = [
-    t('onboarding.privacyPoint1'),
-    t('onboarding.privacyPoint2'),
-    t('onboarding.privacyPoint3'),
-    t('onboarding.privacyPoint4'),
-  ];
-
-  return (
-    <Card variant="quiet" padding="lg">
-      <div className="flex items-center gap-2.5">
-        <ShieldCheck className="size-4 text-accent-strong" aria-hidden="true" />
-        <h2 className="text-subheading font-medium text-foreground">
-          {t('legal.privacyTitle')}
-        </h2>
-      </div>
-      <ul className="mt-3.5 space-y-2">
-        {points.map((point) => (
-          <li key={point} className="flex gap-2 text-small text-muted">
-            <span className="mt-1.5 size-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-            {point}
-          </li>
-        ))}
-      </ul>
     </Card>
   );
 }

@@ -1,12 +1,14 @@
 import { THEME_COLORS } from './theme-colors';
 import {
-  DEFAULT_THEME_PREFERENCE,
-  FALLBACK_TIME_THEME,
-  THEME_PREFERENCES,
-  type ThemePreference,
+  DEFAULT_THEME_MODE,
+  FALLBACK_THEME_MODE,
+  THEME_MODES,
+  type ThemeMode,
 } from './types';
 
-export const THEME_STORAGE_KEY = 'ruya.theme-preference';
+export const THEME_STORAGE_KEY = 'ruya.theme-mode';
+/** Removed in the Light/Dark simplification; read once, then dropped. */
+export const LEGACY_THEME_STORAGE_KEY = 'ruya.theme-preference';
 export const THEME_ATTRIBUTE = 'data-theme';
 export const THEME_PREFERENCE_ATTRIBUTE = 'data-theme-preference';
 export const LOCALE_COOKIE_NAME = 'ruya.locale';
@@ -16,37 +18,37 @@ const RTL_LOCALES = ['ar', 'he', 'fa', 'ur'];
 /**
  * Theme bootstrap.
  *
- * Runs inline in `<head>`, before the first paint, so opening RUYA at 23:30
- * never flashes a bright daylight screen. It writes only the resolved theme
- * onto `<html>`; React hydrates against the same values and the root element
- * is marked `suppressHydrationWarning`.
+ * Runs inline in `<head>`, before the first paint, so the reader never sees a
+ * flash of the wrong appearance. It reads only a locally stored choice — no
+ * clock, no network, no account lookup, so it also works offline.
  *
  * Kept dependency-free and intentionally tiny.
  */
 export function getThemeBootstrapScript(): string {
-  const themes = JSON.stringify(THEME_COLORS);
-  const preferences = JSON.stringify(THEME_PREFERENCES);
-  const fallback = JSON.stringify(DEFAULT_THEME_PREFERENCE);
-  const fallbackTheme = JSON.stringify(FALLBACK_TIME_THEME);
+  const modes = JSON.stringify(THEME_MODES);
+  const colors = JSON.stringify(THEME_COLORS);
+  const fallback = JSON.stringify(FALLBACK_THEME_MODE);
 
   return [
     '(function(){try{',
     `var KEY=${JSON.stringify(THEME_STORAGE_KEY)};`,
-    `var COLORS=${themes};`,
-    `var PREFS=${preferences};`,
+    `var LEGACY=${JSON.stringify(LEGACY_THEME_STORAGE_KEY)};`,
+    `var MODES=${modes};`,
+    `var COLORS=${colors};`,
     `var FALLBACK=${fallback};`,
-    `var FALLBACK_THEME=${fallbackTheme};`,
     'var stored=null;',
-    'try{stored=window.localStorage.getItem(KEY);}catch(e){stored=null;}',
-    'var preference=PREFS.indexOf(stored)>=0?stored:FALLBACK;',
-    'var hour=new Date().getHours();',
-    "var automatic=hour>=5&&hour<8?'dawn':hour>=8&&hour<17?'day':hour>=17&&hour<20?'dusk':'night';",
-    "var theme=preference==='automatic'?automatic:preference;",
-    'var entry=COLORS[theme]||COLORS[FALLBACK_THEME];',
+    'try{',
+    // A visitor from the old build may still hold a time-of-day preference.
+    'var legacy=window.localStorage.getItem(LEGACY);',
+    'if(legacy){stored=legacy==="night"?"dark":"light";window.localStorage.setItem(KEY,stored);window.localStorage.removeItem(LEGACY);}',
+    'else{stored=window.localStorage.getItem(KEY);}',
+    '}catch(e){stored=null;}',
+    'var mode=MODES.indexOf(stored)>=0?stored:FALLBACK;',
+    'var entry=COLORS[mode]||COLORS[FALLBACK];',
     'var root=document.documentElement;',
-    `root.setAttribute(${JSON.stringify(THEME_ATTRIBUTE)},theme);`,
-    `root.setAttribute(${JSON.stringify(THEME_PREFERENCE_ATTRIBUTE)},preference);`,
-    "root.style.colorScheme=entry.colorScheme;",
+    `root.setAttribute(${JSON.stringify(THEME_ATTRIBUTE)},mode);`,
+    `root.setAttribute(${JSON.stringify(THEME_PREFERENCE_ATTRIBUTE)},mode);`,
+    'root.style.colorScheme=entry.colorScheme;',
     "var meta=document.querySelector('meta[name=\"theme-color\"]');",
     "if(meta){meta.setAttribute('content',entry.themeColor);}",
     // Locale is applied here too so an Arabic visitor never sees a flash of
@@ -60,21 +62,21 @@ export function getThemeBootstrapScript(): string {
   ].join('');
 }
 
-/** Read the locally persisted preference. Client only. */
-export function readStoredThemePreference(): ThemePreference {
-  if (typeof window === 'undefined') return DEFAULT_THEME_PREFERENCE;
+/** Read the locally persisted mode. Client only. */
+export function readStoredThemeMode(): ThemeMode {
+  if (typeof window === 'undefined') return DEFAULT_THEME_MODE;
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return stored !== null && (THEME_PREFERENCES as readonly string[]).includes(stored)
-      ? (stored as ThemePreference)
-      : DEFAULT_THEME_PREFERENCE;
+    return stored !== null && (THEME_MODES as readonly string[]).includes(stored)
+      ? (stored as ThemeMode)
+      : DEFAULT_THEME_MODE;
   } catch {
-    return DEFAULT_THEME_PREFERENCE;
+    return DEFAULT_THEME_MODE;
   }
 }
 
-/** True when this device already holds an explicit preference. */
-export function hasStoredThemePreference(): boolean {
+/** True when this device already holds an explicit choice. */
+export function hasStoredThemeMode(): boolean {
   if (typeof window === 'undefined') return false;
   try {
     return window.localStorage.getItem(THEME_STORAGE_KEY) !== null;
@@ -83,12 +85,12 @@ export function hasStoredThemePreference(): boolean {
   }
 }
 
-/** Persist the preference locally. Never throws (private mode / storage full). */
-export function writeStoredThemePreference(preference: ThemePreference): void {
+/** Persist the mode locally. Never throws (private mode / storage full). */
+export function writeStoredThemeMode(mode: ThemeMode): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, preference);
+    window.localStorage.setItem(THEME_STORAGE_KEY, mode);
   } catch {
-    /* storage unavailable — the in-memory preference still applies */
+    /* storage unavailable — the in-memory choice still applies */
   }
 }

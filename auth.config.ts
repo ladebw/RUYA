@@ -66,6 +66,7 @@ export const authConfig = {
       // The three destinations, plus the reading a History row opens.
       const isAppRoute =
         pathname.startsWith('/home') ||
+        pathname.startsWith('/interpret') ||
         pathname.startsWith('/history') ||
         pathname.startsWith('/reading') ||
         pathname.startsWith('/profile');

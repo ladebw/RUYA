@@ -3,30 +3,34 @@
 import { LogOut } from 'lucide-react';
 import { useTransition } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { logoutAction } from '@/features/auth/actions';
 import { useT } from '@/features/i18n/i18n-provider';
 import { cn } from '@/lib/utils';
 
 /**
- * Sign out via a server action, so Auth.js handles cookie clearing and CSRF on
- * the server rather than through a raw form POST.
+ * Sign out.
+ *
+ * A full-width secondary action rather than a quiet text link. It sits in its
+ * own section, clearly apart from the destructive controls further down.
  */
 export function SignOutButton({ className }: { className?: string }) {
   const t = useT();
   const [pending, startTransition] = useTransition();
 
   return (
-    <button
+    <Button
       type="button"
-      disabled={pending}
+      variant="secondary"
+      size="lg"
+      block
+      loading={pending}
+      loadingLabel={t('common.loading')}
+      className={cn(className)}
       onClick={() => startTransition(async () => void (await logoutAction()))}
-      className={cn(
-        'inline-flex items-center gap-1.5 text-small text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground disabled:opacity-60',
-        className,
-      )}
     >
-      <LogOut className="size-3.5" aria-hidden="true" />
+      <LogOut className="size-4" aria-hidden="true" />
       {t('auth.signOut')}
-    </button>
+    </Button>
   );
 }

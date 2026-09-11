@@ -44,7 +44,17 @@ interface SpeechWindow extends Window {
  * Layout stays in normal document flow rather than fixed, so a mobile keyboard
  * resizes the viewport without displacing the field.
  */
-export function ReadingComposer({ locale }: { locale: string }) {
+export function ReadingComposer({
+  locale,
+  placeholder,
+  eyebrow,
+}: {
+  locale: string;
+  /** Topic-flavoured placeholder when arriving from a Home example. */
+  placeholder?: string;
+  /** Optional eyebrow naming the example that was tapped. */
+  eyebrow?: string | null;
+}) {
   const t = useT();
   const { toast } = useToast();
   const online = useOnlineStatus();
@@ -132,7 +142,7 @@ export function ReadingComposer({ locale }: { locale: string }) {
         {t('reading.prompt')}
       </label>
 
-      {/* The question, stated once, quietly. */}
+      {eyebrow ? <p className="ruya-eyebrow">{eyebrow}</p> : null}
       <h1 className="ruya-serif text-title text-foreground">{t('reading.prompt')}</h1>
       <p className="mt-2 text-body text-muted">{t('reading.promptHint')}</p>
 
@@ -195,7 +205,7 @@ export function ReadingComposer({ locale }: { locale: string }) {
           required
           minLength={3}
           maxLength={20_000}
-          placeholder={t('reading.placeholder')}
+          placeholder={placeholder ?? t('reading.placeholder')}
           aria-invalid={state.fieldErrors?.text ? true : undefined}
           className={cn(
             'w-full resize-none bg-transparent px-4 pt-4 text-body leading-relaxed text-foreground sm:px-5 sm:pt-5',

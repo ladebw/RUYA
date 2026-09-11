@@ -66,7 +66,7 @@
   },
   "theme": {
     "sectionTitle": "Apparence",
-    "sectionDescription": "Automatique adapte l'atmosphère de RUYA à votre heure locale.",
+    "sectionDescription": "Choisissez l’apparence de RUYA. Elle reste où vous la placez.",
     "label": "Thème",
     "automatic": "Automatique",
     "automaticDescription": "Suit la lumière extérieure, d'après l'heure locale de cet appareil.",
@@ -79,7 +79,11 @@
     "duskDescription": "17:00 – 19:59 · réflexif, chaleureux, transition",
     "nightDescription": "20:00 – 04:59 · profond, paisible, intime",
     "currentlyActive": "{theme} est actif maintenant",
-    "previewLabel": "Aperçu de l'atmosphère"
+    "previewLabel": "Aperçu de l'atmosphère",
+    "light": "Clair",
+    "dark": "Sombre",
+    "lightDescription": "Surfaces ivoire chaudes, texte presque noir.",
+    "darkDescription": "Surfaces charbon profondes, texte blanc cassé."
   },
   "greeting": {
     "morning": "Bonjour",
@@ -242,7 +246,11 @@
     "emptyInsightTitle": "Les aperçus viendront avec le temps",
     "emptyInsightBody": "RUYA a besoin de quelques rêves pour que les motifs aient du sens.",
     "emptyEmotionsTitle": "Aucun motif émotionnel pour l'instant",
-    "emptyEmotionsBody": "Les émotions détectées dans vos rêves seront résumées ici."
+    "emptyEmotionsBody": "Les émotions détectées dans vos rêves seront résumées ici.",
+    "headline": "Apportez à RUYA ce qui vous occupe.",
+    "subhead": "Un rêve, un signe, un nombre, un symbole, une question qui ne vous lâche pas.",
+    "cta": "Commencer une lecture",
+    "examplesLabel": "Ou partez de quelque chose comme"
   },
   "interpret": {
     "title": "Interpréter un rêve",
@@ -469,7 +477,9 @@
     "timezone": "Fuseau horaire",
     "timezoneHint": "Sert à programmer les rappels et à regrouper vos rêves par jour local.",
     "defaultStyle": "Style d'interprétation par défaut",
-    "savedValues": "Vos préférences ont été enregistrées."
+    "savedValues": "Vos préférences ont été enregistrées.",
+    "readingHistory": "Historique des lectures",
+    "readingHistoryBody": "Toutes les lectures que vous avez demandées."
   },
   "settings": {
     "title": "Réglages",
@@ -684,5 +694,31 @@
     "point2": "RUYA trouve seul ce qui est pertinent",
     "point3": "Chaque lecture garde ses sources, et vous pouvez poser des questions",
     "enter": "Entrer dans RUYA"
+  },
+  "examples": {
+    "dreamTitle": "Interprétation des rêves",
+    "dreamBody": "Un rêve dont il ne vous reste qu’un fragment.",
+    "dreamPlaceholder": "La nuit dernière, j'ai rêvé…",
+    "clairvoyanceTitle": "Clairvoyance",
+    "clairvoyanceBody": "Une prémonition, une intuition forte, un pressentiment.",
+    "clairvoyancePlaceholder": "J'ai le sentiment que…",
+    "fortuneTitle": "Divination",
+    "fortuneBody": "Une question sur ce qui vient.",
+    "fortunePlaceholder": "Que puis-je attendre de…",
+    "astrologyTitle": "Astrologie",
+    "astrologyBody": "Votre thème, un signe, une planète, un transit.",
+    "astrologyPlaceholder": "Mon thème astral place…",
+    "numerologyTitle": "Numérologie",
+    "numerologyBody": "Un nombre qui revient sans cesse.",
+    "numerologyPlaceholder": "Je vois le nombre…",
+    "signsTitle": "Signes et synchronicités",
+    "signsBody": "Quelque chose qui se répète et qui semble voulu.",
+    "signsPlaceholder": "Cela fait plusieurs fois que…",
+    "symbolsTitle": "Symboles et présages",
+    "symbolsBody": "Une image, un animal, un objet, un présage.",
+    "symbolsPlaceholder": "Que signifie…",
+    "tarotTitle": "Signification du tarot",
+    "tarotBody": "Une carte tirée, ou une carte que vous revoyez.",
+    "tarotPlaceholder": "J'ai tiré la carte…"
   }
 }

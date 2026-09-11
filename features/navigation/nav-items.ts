@@ -1,4 +1,4 @@
-import { History, Home, User, type LucideIcon } from 'lucide-react';
+import { Home, Sparkles, User, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   href: string;
@@ -7,24 +7,34 @@ export interface NavItem {
   icon: LucideIcon;
   /** Marks the item active for nested routes. */
   match?: string[];
+  /**
+   * The primary action. Rendered with RUYA's gold accent so it reads as the
+   * thing you came here to do, without being oversized.
+   */
+  primary?: boolean;
 }
 
 /**
  * The whole of RUYA's navigation.
  *
- * Three destinations, because there are three things a reader does: ask for a
- * reading, look back at one, or change something about their account. Symbols,
- * insights, journal, intuition, search and notifications are no longer
- * destinations — what was worth keeping from them now lives inside a reading.
+ * Home · Interpret · Profile. Interpreting is the one action the product
+ * exists for, so it sits in the middle and carries the accent. Reading history
+ * is not a destination of its own — it lives as a row on Profile.
  */
 export const PRIMARY_NAV: NavItem[] = [
   { href: '/home', labelKey: 'nav.home', icon: Home },
-  { href: '/history', labelKey: 'nav.history', icon: History, match: ['/history', '/reading'] },
+  {
+    href: '/interpret',
+    labelKey: 'nav.interpret',
+    icon: Sparkles,
+    match: ['/interpret', '/reading'],
+    primary: true,
+  },
   {
     href: '/profile',
     labelKey: 'nav.profile',
     icon: User,
-    match: ['/profile'],
+    match: ['/profile', '/history'],
   },
 ];
 

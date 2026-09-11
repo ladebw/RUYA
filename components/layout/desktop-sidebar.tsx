@@ -34,21 +34,27 @@ export function DesktopSidebar({ isAdmin, tier }: DesktopSidebarProps) {
           {PRIMARY_NAV.map((item) => {
             const active = isActivePath(pathname, item);
             const Icon = item.icon;
+            const primary = item.primary === true;
             return (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-3 rounded-ruya px-3 py-2.5 text-small font-medium transition-colors duration-200',
+                    'flex items-center gap-3 rounded-ruya px-3 py-2.5 text-small transition-colors duration-200',
                     active
                       ? 'bg-surface-elevated text-foreground shadow-ruya-xs'
                       : 'text-muted hover:bg-surface-sunken hover:text-foreground',
+                    primary ? 'font-semibold text-accent-strong' : 'font-medium',
+                    primary && active && 'bg-accent-soft',
                   )}
                 >
                   <Icon
-                    className={cn('size-4', active ? 'text-accent-strong' : 'text-subtle')}
-                    strokeWidth={active ? 2.1 : 1.7}
+                    className={cn(
+                      'size-4',
+                      primary || active ? 'text-accent-strong' : 'text-subtle',
+                    )}
+                    strokeWidth={primary || active ? 2.1 : 1.7}
                     aria-hidden="true"
                   />
                   {t(item.labelKey)}

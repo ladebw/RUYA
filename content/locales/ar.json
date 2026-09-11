@@ -66,7 +66,7 @@
   },
   "theme": {
     "sectionTitle": "المظهر",
-    "sectionDescription": "الوضع التلقائي يلائم أجواء RUYA مع وقتك المحلي.",
+    "sectionDescription": "اختر مظهر RUYA. سيبقى كما اخترت.",
     "label": "السمة",
     "automatic": "تلقائي",
     "automaticDescription": "يتبع الضوء خارج نافذتك، وفق الوقت المحلي لهذا الجهاز.",
@@ -79,7 +79,11 @@
     "duskDescription": "١٧:٠٠ – ١٩:٥٩ · متأمّل، دافئ، انتقالي",
     "nightDescription": "٢٠:٠٠ – ٠٤:٥٩ · عميق، ساكن، حميمي",
     "currentlyActive": "{theme} مُفعَّل الآن",
-    "previewLabel": "معاينة الأجواء"
+    "previewLabel": "معاينة الأجواء",
+    "light": "فاتح",
+    "dark": "داكن",
+    "lightDescription": "أسطح عاجية دافئة ونص شبه أسود.",
+    "darkDescription": "أسطح فحمية عميقة ونص أبيض مكسور."
   },
   "greeting": {
     "morning": "صباح الخير",
@@ -242,7 +246,11 @@
     "emptyInsightTitle": "ستظهر الرؤى مع الوقت",
     "emptyInsightBody": "يحتاج RUYA إلى بضعة أحلام ليصبح للأنماط معنى.",
     "emptyEmotionsTitle": "لا أنماط شعورية بعد",
-    "emptyEmotionsBody": "ستُلخَّص هنا المشاعر المكتشفة في أحلامك."
+    "emptyEmotionsBody": "ستُلخَّص هنا المشاعر المكتشفة في أحلامك.",
+    "headline": "اجلب إلى RUYA ما يشغلك.",
+    "subhead": "حلم، أو علامة، أو رقم، أو رمز، أو سؤال لا يفارقك.",
+    "cta": "ابدأ قراءة",
+    "examplesLabel": "أو ابدأ من شيء مثل"
   },
   "interpret": {
     "title": "تفسير حلم",
@@ -469,7 +477,9 @@
     "timezone": "المنطقة الزمنية",
     "timezoneHint": "تُستخدم لضبط التذكيرات ولتجميع أحلامك حسب اليوم المحلي.",
     "defaultStyle": "أسلوب التفسير الافتراضي",
-    "savedValues": "تم حفظ تفضيلاتك."
+    "savedValues": "تم حفظ تفضيلاتك.",
+    "readingHistory": "سجل القراءات",
+    "readingHistoryBody": "كل قراءة طلبتها."
   },
   "settings": {
     "title": "الإعدادات",
@@ -684,5 +694,31 @@
     "point2": "يجد RUYA ما يهمّ بنفسه",
     "point3": "كل قراءة تحتفظ بمصادرها، ويمكنك طرح أسئلة متابعة",
     "enter": "ادخل إلى RUYA"
+  },
+  "examples": {
+    "dreamTitle": "تفسير الأحلام",
+    "dreamBody": "حلم لم يبقَ منه إلا شذرة.",
+    "dreamPlaceholder": "الليلة الماضية رأيت…",
+    "clairvoyanceTitle": "الاستبصار",
+    "clairvoyanceBody": "إحساس قوي، أو حدس، أو ما لا تستطيع تفسيره.",
+    "clairvoyancePlaceholder": "لديّ شعور بأن…",
+    "fortuneTitle": "قراءة الطالع",
+    "fortuneBody": "سؤال عمّا هو آت.",
+    "fortunePlaceholder": "ما الذي ينتظرني في…",
+    "astrologyTitle": "الفلك",
+    "astrologyBody": "برجك، أو كوكب، أو عبور فلكي.",
+    "astrologyPlaceholder": "برجي الطالع…",
+    "numerologyTitle": "علم الأعداد",
+    "numerologyBody": "رقم يتكرر أمامك.",
+    "numerologyPlaceholder": "أرى الرقم…",
+    "signsTitle": "العلامات والتزامنات",
+    "signsBody": "شيء يتكرر ويبدو مقصودًا.",
+    "signsPlaceholder": "يتكرر معي أن…",
+    "symbolsTitle": "الرموز والفأل",
+    "symbolsBody": "صورة، أو حيوان، أو شيء، أو فأل.",
+    "symbolsPlaceholder": "ماذا يعني…",
+    "tarotTitle": "معاني التاروت",
+    "tarotBody": "بطاقة سحبتها، أو بطاقة تراها كثيرًا.",
+    "tarotPlaceholder": "سحبت بطاقة…"
   }
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { LogOut } from 'lucide-react';
+import { History } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
@@ -8,6 +8,7 @@ import { UserAvatar } from '@/components/ui/primitives';
 import { Container, PageHeader } from '@/components/layout/page-header';
 import { SignOutButton } from '@/features/auth/components/sign-out-button';
 import { AccountForm } from '@/features/profile/account-form';
+import { ProfileRow } from '@/features/profile/profile-row';
 import { LanguagePicker } from '@/features/settings/language-picker';
 import { DeleteAccountCard, ExportDataCard } from '@/features/settings/data-controls';
 import { ThemePreferencePicker } from '@/features/theme/theme-preference-picker';
@@ -20,9 +21,9 @@ export const metadata: Metadata = { title: 'Profile' };
 /**
  * Profile — the whole of settings.
  *
- * Account, language, appearance, privacy and data, and the way out. Nothing
- * about subscriptions, notifications or how readings are produced appears
- * here, because none of it is something a reader needs to decide.
+ * Account, reading history, appearance, language, privacy and data, and the
+ * way out. Sign out sits in its own section above the destructive controls, so
+ * it is never mistaken for one of them.
  */
 export default async function ProfilePage() {
   const user = await requireUser('/profile');
@@ -65,12 +66,15 @@ export default async function ProfilePage() {
         </Card>
       </section>
 
-      {/* Language */}
+      {/* Reading history */}
       <section>
-        <h2 className="ruya-eyebrow mb-3">{t('settings.language')}</h2>
-        <Card variant="default" padding="lg">
-          <LanguagePicker />
-        </Card>
+        <h2 className="ruya-eyebrow mb-3">{t('nav.history')}</h2>
+        <ProfileRow
+          href="/history"
+          icon={History}
+          title={t('profile.readingHistory')}
+          description={t('profile.readingHistoryBody')}
+        />
       </section>
 
       {/* Appearance */}
@@ -81,6 +85,19 @@ export default async function ProfilePage() {
         </Card>
       </section>
 
+      {/* Language */}
+      <section>
+        <h2 className="ruya-eyebrow mb-3">{t('settings.language')}</h2>
+        <Card variant="default" padding="lg">
+          <LanguagePicker />
+        </Card>
+      </section>
+
+      {/* Sign out — its own section, well clear of the danger zone below. */}
+      <section className="border-t border-border pt-8">
+        <SignOutButton />
+      </section>
+
       {/* Privacy and data */}
       <section className="space-y-3">
         <h2 className="ruya-eyebrow">{t('settings.privacy')}</h2>
@@ -88,20 +105,14 @@ export default async function ProfilePage() {
         <DeleteAccountCard />
       </section>
 
-      {/* Out */}
-      <section className="flex items-center justify-between gap-4 border-t border-border pt-7">
-        <SignOutButton className="text-body" />
+      <p className="pb-4 text-[0.6875rem] leading-relaxed text-subtle">
+        {t('landing.disclaimer')}{' '}
         <Link
           href="/privacy"
-          className="inline-flex items-center gap-1.5 text-small text-subtle transition-colors hover:text-foreground"
+          className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
         >
           {t('legal.privacyTitle')}
         </Link>
-      </section>
-
-      <p className="flex items-center gap-2 pb-4 text-[0.6875rem] text-subtle">
-        <LogOut className="size-3" aria-hidden="true" />
-        {t('landing.disclaimer')}
       </p>
     </Container>
   );

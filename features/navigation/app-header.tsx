@@ -2,16 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  LogOut,
-  Moon,
-  ShieldCheck,
-  Sparkles,
-  Sun,
-  Sunrise,
-  Sunset,
-  User,
-} from 'lucide-react';
+import { LogOut, Moon, ShieldCheck, Sun, User } from 'lucide-react';
 import { useTransition } from 'react';
 
 import { Logo } from '@/components/brand/logo';
@@ -27,13 +18,11 @@ import { UserAvatar } from '@/components/ui/primitives';
 import { logoutAction } from '@/features/auth/actions';
 import { useT } from '@/features/i18n/i18n-provider';
 import { useTheme } from '@/features/theme/theme-provider';
-import { ORDERED_TIME_THEMES, type TimeTheme } from '@/lib/theme';
+import { ORDERED_THEME_MODES, type ThemeMode } from '@/lib/theme';
 
-const THEME_ICONS: Record<TimeTheme, typeof Sun> = {
-  dawn: Sunrise,
-  day: Sun,
-  dusk: Sunset,
-  night: Moon,
+const THEME_ICONS: Record<ThemeMode, typeof Sun> = {
+  light: Sun,
+  dark: Moon,
 };
 
 export interface AppHeaderProps {
@@ -50,7 +39,7 @@ export interface AppHeaderProps {
 export function AppHeader({ user }: AppHeaderProps) {
   const t = useT();
   const router = useRouter();
-  const { preference, setPreference, theme } = useTheme();
+  const { mode, setMode } = useTheme();
   const [signingOut, startSignOut] = useTransition();
 
   return (
@@ -95,31 +84,20 @@ export function AppHeader({ user }: AppHeaderProps) {
               <DropdownMenuSeparator />
               <DropdownMenuLabel>{t('theme.label')}</DropdownMenuLabel>
 
-              <DropdownMenuItem
-                onSelect={(event) => {
-                  event.preventDefault();
-                  setPreference('automatic');
-                }}
-                className={preference === 'automatic' ? 'text-accent-strong' : undefined}
-              >
-                <Sparkles />
-                {t('theme.automatic')}
-              </DropdownMenuItem>
-
-              {ORDERED_TIME_THEMES.map((item) => {
+              {ORDERED_THEME_MODES.map((item) => {
                 const Icon = THEME_ICONS[item];
                 return (
                   <DropdownMenuItem
                     key={item}
                     onSelect={(event) => {
                       event.preventDefault();
-                      setPreference(item);
+                      setMode(item);
                     }}
-                    className={preference === item ? 'text-accent-strong' : undefined}
+                    className={mode === item ? 'text-accent-strong' : undefined}
                   >
                     <Icon />
-                    {t(`theme.${item}`)}
-                    {preference === 'automatic' && theme === item ? (
+                    {item === 'light' ? t('theme.light') : t('theme.dark')}
+                    {mode === item ? (
                       <span className="ms-auto size-1.5 rounded-full bg-accent" aria-hidden="true" />
                     ) : null}
                   </DropdownMenuItem>

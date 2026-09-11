@@ -66,7 +66,7 @@
   },
   "theme": {
     "sectionTitle": "Appearance",
-    "sectionDescription": "Automatic adapts RUYA's atmosphere to your local time.",
+    "sectionDescription": "Choose how RUYA looks. It stays where you put it.",
     "label": "Theme",
     "automatic": "Automatic",
     "automaticDescription": "Follows the light outside your window, based on this device's local time.",
@@ -79,7 +79,11 @@
     "duskDescription": "17:00 – 19:59 · reflective, warm, transitional",
     "nightDescription": "20:00 – 04:59 · deep, peaceful, intimate",
     "currentlyActive": "{theme} is active now",
-    "previewLabel": "Preview atmosphere"
+    "previewLabel": "Preview atmosphere",
+    "light": "Light",
+    "dark": "Dark",
+    "lightDescription": "Warm ivory surfaces, near-black text.",
+    "darkDescription": "Deep charcoal surfaces, soft off-white text."
   },
   "greeting": {
     "morning": "Good morning",
@@ -242,7 +246,11 @@
     "emptyInsightTitle": "Insights will appear as you go",
     "emptyInsightBody": "RUYA needs a few dreams before patterns become meaningful.",
     "emptyEmotionsTitle": "No emotional patterns yet",
-    "emptyEmotionsBody": "Emotions detected in your dreams will be summarised here."
+    "emptyEmotionsBody": "Emotions detected in your dreams will be summarised here.",
+    "headline": "Bring RUYA what is on your mind.",
+    "subhead": "A dream, a sign, a number, a symbol, a question you cannot shake.",
+    "cta": "Start a reading",
+    "examplesLabel": "Or start from something like this"
   },
   "interpret": {
     "title": "Interpret a dream",
@@ -469,7 +477,9 @@
     "timezone": "Time zone",
     "timezoneHint": "Used to time reminders and to group your dreams by local day.",
     "defaultStyle": "Default interpretation style",
-    "savedValues": "Your preferences were saved."
+    "savedValues": "Your preferences were saved.",
+    "readingHistory": "Reading history",
+    "readingHistoryBody": "Every reading you have asked for."
   },
   "settings": {
     "title": "Settings",
@@ -684,5 +694,31 @@
     "point2": "RUYA finds what is relevant on its own",
     "point3": "Every reading keeps its sources, and you can ask follow-up questions",
     "enter": "Enter RUYA"
+  },
+  "examples": {
+    "dreamTitle": "Dream interpretation",
+    "dreamBody": "A dream you only half remember.",
+    "dreamPlaceholder": "Last night I dreamed…",
+    "clairvoyanceTitle": "Clairvoyance",
+    "clairvoyanceBody": "A premonition, a strong hunch, a sense you cannot explain.",
+    "clairvoyancePlaceholder": "I have a feeling that…",
+    "fortuneTitle": "Fortune telling",
+    "fortuneBody": "A question about what is coming.",
+    "fortunePlaceholder": "What should I expect from…",
+    "astrologyTitle": "Astrology",
+    "astrologyBody": "Your chart, a sign, a planet, a transit.",
+    "astrologyPlaceholder": "My birth chart puts…",
+    "numerologyTitle": "Numerology",
+    "numerologyBody": "A number that keeps appearing.",
+    "numerologyPlaceholder": "I keep seeing the number…",
+    "signsTitle": "Signs & synchronicities",
+    "signsBody": "Something repeating that feels meant.",
+    "signsPlaceholder": "This keeps happening…",
+    "symbolsTitle": "Symbols & omens",
+    "symbolsBody": "An image, an animal, an object, an omen.",
+    "symbolsPlaceholder": "What does it mean when…",
+    "tarotTitle": "Tarot meanings",
+    "tarotBody": "A card you drew, or one you keep seeing.",
+    "tarotPlaceholder": "I drew the card…"
   }
 }
