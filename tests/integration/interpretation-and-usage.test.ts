@@ -144,8 +144,8 @@ describe('interpretation pipeline', () => {
     if (!result.ok) return;
 
     expect(result.output?.title).toBeTruthy();
-    expect(result.output?.summary).toBeTruthy();
-    expect(result.output?.interpretation.overall).toBeTruthy();
+    expect(result.output?.reading).toBeTruthy();
+    expect(result.output?.reading.split(/\n{2,}/u).length).toBeGreaterThanOrEqual(2);
     expect(result.generatedBy).toBe('local');
 
     const stored = await getLatestInterpretation(user.id, dream.id);
@@ -183,14 +183,23 @@ describe('interpretation pipeline', () => {
     expect(text).not.toMatch(/will happen/i);
   });
 
-  it('only fills the perspective sections the style asks for', async () => {
+  it('produces one unified reading rather than per-tradition sections', async () => {
+    /*
+     * RUYA used to emit a psychological, traditional, jungian and symbolic
+     * section in parallel, which read like a panel of scholars disagreeing.
+     * The reading is now a single piece of prose in the `overall` column and
+     * the perspective columns are deliberately left empty.
+     */
     const user = await createTestUser({ email: 'interpret3@example.com' });
     const { dream } = await createDreamWithEntities(user.id, { content: DREAM_TEXT });
 
     await interpretDream({ userId: user.id, dreamId: dream.id, style: 'PSYCHOLOGICAL', tier: 'FREE' });
     const stored = await getLatestInterpretation(user.id, dream.id);
 
-    expect(stored?.psychological).toBeTruthy();
+    expect(stored?.overall.split(/\n{2,}/u).length).toBeGreaterThanOrEqual(2);
+    expect(stored?.psychological).toBeNull();
+    expect(stored?.traditional).toBeNull();
+    expect(stored?.jungian).toBeNull();
     expect(stored?.symbolic).toBeNull();
   });
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Sparkles } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -29,8 +29,10 @@ export async function generateMetadata({
 /**
  * One reading, and the conversation that can grow from it.
  *
- * Deliberately not a dashboard: the reading, a few details, a quiet source
- * line, and one way forward.
+ * Deliberately not a dashboard and deliberately not a research paper: a title,
+ * a few paragraphs, a handful of things worth noticing, one closing thought,
+ * and two ways forward. Nothing about how the reading was produced appears
+ * anywhere on this page.
  */
 export default async function ReadingPage({
   params,
@@ -50,22 +52,18 @@ export default async function ReadingPage({
   const messages = await getConversation(user.id, reading.id);
   const safety = assessDreamSafety(reading.text);
 
-  const suggestions = buildSuggestions(reading.card.keyDetails, t);
+  const suggestions = buildSuggestions(reading.card.standOut, t);
 
+  /*
+   * Only what the conversation renders crosses to the client. Citations and
+   * topics stay on the server: the reader is never shown where an answer came
+   * from, and data that never leaves the server cannot leak.
+   */
   const conversation = messages.map((message) => ({
     id: message.id,
     role: message.role,
     content: message.content,
-    citations: Array.isArray(message.citations)
-      ? (message.citations as Array<{ title?: string; author?: string; tradition?: string; excerpt?: string }>).map(
-          (citation) => ({
-            title: citation.title ?? '',
-            author: citation.author ?? '',
-            tradition: citation.tradition ?? '',
-            excerpt: citation.excerpt ?? '',
-          }),
-        )
-      : [],
+    createdAt: message.createdAt.toISOString(),
   }));
 
   return (
@@ -109,19 +107,7 @@ export default async function ReadingPage({
         messages={conversation}
         suggestions={suggestions}
         card={
-          <ReadingCard
-            card={reading.card}
-            createdAt={reading.createdAt}
-            locale={locale}
-            action={
-              <Button asChild variant="secondary" size="lg">
-                <Link href="/home">
-                  <Sparkles className="size-4" aria-hidden="true" />
-                  {t('reading.readAgain')}
-                </Link>
-              </Button>
-            }
-          />
+          <ReadingCard card={reading.card} createdAt={reading.createdAt} locale={locale} />
         }
       />
 
@@ -140,17 +126,17 @@ export default async function ReadingPage({
 
 /** Suggestion chips derived from the reading itself. */
 function buildSuggestions(
-  details: Array<{ name: string }>,
+  standOut: Array<{ label: string }>,
   t: (key: string, values?: Record<string, string | number>) => string,
 ): string[] {
   const suggestions: string[] = [];
 
-  const first = details[0];
+  const first = standOut[0];
   if (first) {
-    suggestions.push(t('chat.suggestSymbol', { symbol: first.name.toLowerCase() }));
+    suggestions.push(t('chat.suggestSymbol', { symbol: first.label.toLowerCase() }));
   }
 
-  suggestions.push(t('chat.suggestTradition'));
+  suggestions.push(t('chat.suggestDeeper'));
   suggestions.push(t('chat.suggestSign'));
 
   return suggestions.slice(0, 3);

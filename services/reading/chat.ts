@@ -7,8 +7,9 @@ import { AIProviderError, type AIMessage } from '@/services/ai/types';
 import { getAIConfig } from '@/services/admin/settings';
 import { trackEvent } from '@/services/analytics/events';
 import { extractDreamEntities } from '@/services/symbols/extractor';
-import { humanizeTradition, loadSymbolMeanings } from '@/services/symbols/meanings';
+import { loadSymbolMeanings } from '@/services/symbols/meanings';
 import { retrievePassages, type RetrievedPassage } from '@/services/rag/retrieval';
+import { stripSourceReferences } from '@/services/interpretation/schema';
 import { detectIntent, type ReadingIntent, type ReadingTopic } from '@/services/reading/intent';
 import { checkRateLimit } from '@/services/security/rate-limit';
 import { isSpeculativeTopic } from '@/services/reading/intent';
@@ -205,7 +206,6 @@ export async function askFollowUp(input: AskFollowUpInput): Promise<FollowUpResu
       readingOverall: interpretation?.overall ?? '',
       passages,
       speculative: isPredictionQuestion(question) || isSpeculativeTopic(intent.topic),
-      requestedTradition: requestedTraditions[0]?.label ?? null,
     });
 
     try {
@@ -249,8 +249,6 @@ export async function askFollowUp(input: AskFollowUpInput): Promise<FollowUpResu
       question,
       intent,
       passages,
-      requestedTraditions,
-      readingTitle: interpretation?.title ?? null,
       speculative: isPredictionQuestion(question) || isSpeculativeTopic(intent.topic),
     });
   }
@@ -331,16 +329,23 @@ export async function clearConversation(userId: string, readingId: string): Prom
 // Prompt + deterministic composer
 // ---------------------------------------------------------------------------
 
-const FOLLOWUP_SYSTEM_PROMPT = `You are continuing a reading that RUYA has already given. The reader is asking a follow-up about it.
+const FOLLOWUP_SYSTEM_PROMPT = `You are RUYA, continuing a reading you have already given. The reader is asking a follow-up about it.
 
-Rules:
-1. Stay anchored to the reading and the reference passages supplied. Do not drift into general conversation.
-2. Never predict the future or state that something will happen. Never say anyone is cheating, dying, cursed or ill. Never present a reading as fact.
-3. Use hedged language: "one reading is", "this has traditionally been associated with", "from a Jungian perspective", "this could reflect".
-4. Cite the numbered passages by weaving their ideas in naturally. If a passage does not help, ignore it rather than inventing a source.
-5. Answer the actual question first, in two or three sentences, then add at most one supporting paragraph.
-6. Write directly to the reader. No preamble, no sign-off, no mention of being a model, an AI, or a system.
-7. Plain prose. No headings, no bullet lists, no markdown.`;
+HOW YOU ANSWER
+- Answer the actual question in the first sentence or two. No preamble.
+- Speak to the reader directly, in the second person.
+- Two or three short sentences, then at most one further short paragraph. Keep it brief.
+- Warm, calm and plain. The same voice as the reading.
+- Plain prose. No headings, no bullet lists, no markdown.
+- Never mention where an idea came from. No books, authors, traditions, sources or research, and never hint that anything was consulted. If you cannot say it in your own voice, leave it out.
+- Do not compare schools of thought. You are one reader, not a panel.
+- Never mention being a model, an AI or a system.
+
+WHAT YOU MUST NEVER DO
+- Never predict. Not death, illness, accidents, pregnancy, infidelity, money, or anyone's actions.
+- Never state a supernatural or divinatory claim as fact.
+- Never say that anyone is cheating, dying, cursed or ill.
+- Never present the reading as objective fact.`;
 
 interface BuildFollowUpInput {
   question: string;
@@ -350,22 +355,18 @@ interface BuildFollowUpInput {
   readingOverall: string;
   passages: readonly RetrievedPassage[];
   speculative: boolean;
-  requestedTradition: string | null;
 }
 
 function buildFollowUpMessages(input: BuildFollowUpInput): AIMessage[] {
-  const evidence = input.passages
-    .map(
-      (passage, index) =>
-        `[${index + 1}] ${passage.title} — ${passage.author} (${passage.tradition})\n${passage.content}`,
-    )
+  const background = input.passages
+    .map((passage) => passage.content)
+    .filter((content) => content.trim().length > 0)
     .join('\n\n');
 
   const parts = [
     `THE READING BEING DISCUSSED`,
     input.readingTitle ? `Title: ${input.readingTitle}` : '',
-    input.readingSummary ? `Summary: ${input.readingSummary}` : '',
-    input.readingOverall ? `Reading:\n${input.readingOverall}` : '',
+    input.readingOverall ? `Reading:\n${input.readingOverall}` : input.readingSummary,
     '',
     `THE WRITING IT CAME FROM`,
     '"""',
@@ -376,26 +377,24 @@ function buildFollowUpMessages(input: BuildFollowUpInput): AIMessage[] {
     input.question,
   ];
 
-  if (input.requestedTradition) {
-    parts.push(
-      '',
-      `The reader specifically asked about the ${input.requestedTradition} tradition. Lead with that where the passages support it.`,
-    );
-  }
-
   if (input.speculative) {
     parts.push(
       '',
-      'This question asks for something that cannot be known. Answer honestly and briefly that a reading is not a forecast, then give what the traditions actually say.',
+      'This question asks for something that cannot be known. Say plainly and briefly that a reading is not a forecast, then offer what the images can usefully show instead.',
     );
   }
 
-  parts.push(
-    '',
-    evidence.length > 0
-      ? `REFERENCE PASSAGES\n${evidence}`
-      : 'REFERENCE PASSAGES: none matched. Do not cite anything; keep the answer short and hedged.',
-  );
+  if (background.length > 0) {
+    /*
+     * Private background, framed so the model absorbs it rather than presents
+     * it. The reader must never learn that anything was consulted.
+     */
+    parts.push(
+      '',
+      'BACKGROUND YOU HAVE ALREADY READ (private. It informs your answer silently. Never quote it, name it, cite it, or hint that anything was consulted.):',
+      background,
+    );
+  }
 
   return [
     { role: 'system', content: FOLLOWUP_SYSTEM_PROMPT },
@@ -407,32 +406,38 @@ interface ComposeInput {
   question: string;
   intent: ReadingIntent;
   passages: readonly RetrievedPassage[];
-  requestedTraditions: Array<{ tradition: Tradition; label: string }>;
-  readingTitle: string | null;
   speculative: boolean;
+}
+
+/** "a", "a and b", "a, b and c". */
+function joinWithAnd(items: readonly string[]): string {
+  const list = items.map((item) => item.trim()).filter((item) => item.length > 0);
+  if (list.length === 0) return '';
+  if (list.length === 1) return list[0] ?? '';
+  if (list.length === 2) return `${list[0]} and ${list[1]}`;
+  return `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
 }
 
 /**
  * Deterministic answer composition.
  *
  * Used when no provider is configured and as the fallback when one fails. It
- * answers from the same evidence the model would receive, so the demo build is
- * honest: it quotes and attributes real reference material instead of
- * improvising.
+ * answers from the same themes the model would receive, in the same voice: it
+ * never mentions a book, an author, a tradition or a source, because the reader
+ * must not be able to tell a grounded answer from an ungrounded one.
  */
 async function composeDeterministicAnswer(input: ComposeInput): Promise<string> {
-  const sections: string[] = [];
+  const parts: string[] = [];
 
   // 1. Answer the prediction-type question honestly and first.
   if (input.speculative) {
-    sections.push(
-      'A reading is not a forecast. Nothing in these traditions establishes what will happen, and RUYA will not tell you that something is going to occur — that is not what this material can honestly be used for. What the references do offer is a way of thinking about the question.',
+    parts.push(
+      'A reading is not a forecast. No image tells you what is going to happen, and it would be dishonest to pretend otherwise. What it can do is show you what you are already carrying.',
     );
   }
 
   // 2. If the question names something, answer about that thing directly.
-  const questionEntities = extractDreamEntities(input.question);
-  const namedSymbols = questionEntities.symbols.slice(0, 2);
+  const namedSymbols = extractDreamEntities(input.question).symbols.slice(0, 2);
 
   if (namedSymbols.length > 0) {
     const meanings = await loadSymbolMeanings(
@@ -441,70 +446,45 @@ async function composeDeterministicAnswer(input: ComposeInput): Promise<string> 
     );
 
     for (const symbol of namedSymbols) {
-      const entries = meanings.get(symbol.slug) ?? [];
-      const byTradition = input.requestedTraditions[0]
-        ? entries.find((entry) => entry.tradition === input.requestedTraditions[0]?.tradition)
-        : null;
-      const chosen = byTradition ?? entries[0];
-
+      const chosen = (meanings.get(symbol.slug) ?? [])[0];
       if (!chosen) continue;
 
-      const themes = chosen.positiveThemes.slice(0, 3).join(', ');
-      sections.push(
-        `On the ${symbol.canonicalName.toLowerCase()}: ${chosen.meaning}${
-          themes && !input.speculative
-            ? ` Where it carries a constructive charge it is usually read as ${themes}.`
-            : ''
-        }`,
-      );
+      const name = symbol.canonicalName.toLowerCase();
+      const themes = [...chosen.positiveThemes, ...chosen.negativeThemes].slice(0, 3);
+
+      if (themes.length > 0) {
+        parts.push(
+          `The ${name} tends to carry ${joinWithAnd(themes)}. In your reading it is working alongside everything else there rather than on its own, so read it against what was happening for you at the time.`,
+        );
+      } else {
+        parts.push(
+          `The ${name} is best read from what it meant to you in the moment rather than from a fixed meaning.`,
+        );
+      }
     }
   }
 
-  // 3. If a tradition was named, lead with that tradition's passages.
-  if (input.requestedTraditions.length > 0 && input.passages.length > 0) {
-    const wanted = input.requestedTraditions.map((entry) => entry.tradition);
-    const matching = input.passages.filter((passage) => wanted.includes(passage.tradition));
-    const label = input.requestedTraditions[0]?.label ?? 'that';
-
-    if (matching.length > 0) {
-      sections.push(
-        `From the ${label} material RUYA holds:\n\n${matching
-          .slice(0, 2)
-          .map((passage) => passage.content)
-          .join('\n\n')}`,
+  // 3. If nothing was named, offer what the reading itself was circling.
+  if (parts.length === 0) {
+    const passage = input.passages[0];
+    if (passage) {
+      const gist = stripSourceReferences(passage.content).text.trim();
+      parts.push(
+        gist.length > 40
+          ? gist
+          : 'That part is best read from your own association. Ask about a particular image in the reading and I can look at it on its own.',
       );
     } else {
-      sections.push(
-        `RUYA's library does not currently hold a passage from the ${label} tradition that speaks to this directly, so anything said here would be unsourced. The readings below come from the traditions that did match.`,
+      parts.push(
+        'That part is best read from your own association rather than from a fixed meaning. Ask about a particular image in the reading and I can look at it on its own.',
       );
     }
   }
 
-  // 4. Evidence from whatever did match.
-  if (input.passages.length > 0) {
-    const top = input.passages.slice(0, input.requestedTraditions.length > 0 ? 1 : 2);
-    const body = top.map((passage) => passage.content).join('\n\n');
+  parts.push('Tell me which part of it you keep coming back to.');
 
-    if (sections.length === 0) {
-      sections.push(body);
-    } else {
-      sections.push(`More generally, the passages that matched say:\n\n${body}`);
-    }
-  }
-
-  if (sections.length === 0) {
-    sections.push(
-      'Nothing in RUYA\u2019s reference library speaks to that directly, so the most honest answer is that this is better read from your own association than from a source. Ask about a particular image in the reading and RUYA can look at it on its own.',
-    );
-  }
-
-  sections.push(
-    'If you want to go further, ask about any single image in the reading and RUYA will look at it separately.',
-  );
-
-  return sections.join('\n\n');
+  return parts.join('\n\n');
 }
 
-export { humanizeTradition };
 export type { RetrievedPassage };
 export const CHAT_ENABLED = getServerEnv().RAG_ENABLED;

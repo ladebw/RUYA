@@ -432,6 +432,9 @@ model DreamInterpretation {
   /// can render symbol cards with their own citations.
   symbolReadings Json?
 
+  /// The closing reflective line shown as "A gentle perspective".
+  gentlePerspective String?
+
   reflectionQuestions String[] @default([])
   disclaimers         String[] @default([])
 

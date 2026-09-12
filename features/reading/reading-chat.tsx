@@ -1,6 +1,6 @@
 'use client';
 
-import { MessageCircle, Sparkles } from 'lucide-react';
+import { ArrowUp, MessageCircle, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,8 @@ export interface ConversationMessage {
   id: string;
   role: 'USER' | 'RUYA';
   content: string;
-  citations: Array<{ title: string; author: string; tradition: string; excerpt: string }>;
+  /** ISO timestamp; omitted for an optimistic local echo. */
+  createdAt?: string;
 }
 
 export interface ReadingChatProps {
@@ -24,13 +25,32 @@ export interface ReadingChatProps {
   onClose?: () => void;
 }
 
+function formatTime(value: string | undefined): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+}
+
+/** RUYA's mark beside its own replies. */
+function RuyaMark() {
+  return (
+    <span
+      className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"
+      aria-hidden="true"
+    >
+      <Sparkles className="size-3.5" strokeWidth={1.8} />
+    </span>
+  );
+}
+
 /**
  * The follow-up conversation.
  *
- * Deliberately not a chatbot surface: no avatar bubbles, no "assistant"
- * framing, no infinite history styling. It reads as a continuation of the
- * reading, with the same typography and the sources kept quietly attached to
- * each answer.
+ * A continuation of the reading rather than a chatbot surface: no assistant
+ * framing, no model vocabulary, and nothing about where an answer came from.
+ * Messages carry no citation field at all, so a source has no way to reach this
+ * component even by accident.
  */
 export function ReadingChat({
   readingId,
@@ -59,7 +79,7 @@ export function ReadingChat({
     // Optimistic: the question appears immediately, the answer follows.
     setMessages((previous) => [
       ...previous,
-      { id: `local-${Date.now()}`, role: 'USER', content: trimmed, citations: [] },
+      { id: `local-${Date.now()}`, role: 'USER', content: trimmed },
     ]);
 
     startTransition(async () => {
@@ -85,10 +105,10 @@ export function ReadingChat({
   };
 
   return (
-    <section className="animate-ruya-fade-in border-t border-border pt-8">
+    <section className="animate-ruya-fade-in mt-10 border-t border-border pt-8">
       <div className="flex items-center gap-2.5">
         <MessageCircle className="size-4 text-accent-strong" aria-hidden="true" />
-        <h2 className="text-subheading font-medium text-foreground">{t('chat.title')}</h2>
+        <h2 className="ruya-serif text-heading text-foreground">{t('chat.title')}</h2>
         {onClose ? (
           <button
             type="button"
@@ -101,45 +121,48 @@ export function ReadingChat({
       </div>
 
       {messages.length === 0 ? (
-        <p className="mt-3 text-small text-muted">{t('chat.empty')}</p>
+        <p className="mt-3 text-small leading-relaxed text-muted">{t('chat.empty')}</p>
       ) : (
-        <ul className="mt-5 space-y-6">
+        <ul className="mt-6 space-y-5">
           {messages.map((message) =>
             message.role === 'USER' ? (
-              <li key={message.id} className="flex justify-end">
-                <p className="max-w-[85%] rounded-ruya-lg rounded-ee-sm bg-surface-sunken px-4 py-2.5 text-small text-foreground">
+              <li key={message.id} className="flex flex-col items-end gap-1.5">
+                <p className="max-w-[85%] rounded-ruya-lg rounded-ee-sm bg-accent-soft px-4 py-3 text-small leading-relaxed text-foreground">
                   {message.content}
                 </p>
+                {formatTime(message.createdAt) ? (
+                  <span className="pe-1 text-[0.6875rem] text-subtle">
+                    {formatTime(message.createdAt)}
+                  </span>
+                ) : null}
               </li>
             ) : (
-              <li key={message.id}>
-                <p className="ruya-eyebrow mb-2">RUYA</p>
-                <div className="space-y-3 text-body leading-relaxed text-foreground">
-                  {message.content
-                    .split('\n\n')
-                    .map((paragraph) => paragraph.trim())
-                    .filter(Boolean)
-                    .map((paragraph, index) => (
-                      <p key={index}>{paragraph}</p>
-                    ))}
+              <li key={message.id} className="flex items-start gap-3">
+                <RuyaMark />
+                <div className="min-w-0 flex-1">
+                  <div className="space-y-3 rounded-ruya-lg rounded-es-sm border border-border bg-surface px-4 py-3.5 text-body leading-relaxed text-foreground">
+                    {message.content
+                      .split(/\n{2,}/u)
+                      .map((paragraph) => paragraph.trim())
+                      .filter(Boolean)
+                      .map((paragraph, index) => (
+                        <p key={index}>{paragraph}</p>
+                      ))}
+                  </div>
+                  {formatTime(message.createdAt) ? (
+                    <span className="mt-1.5 block ps-1 text-[0.6875rem] text-subtle">
+                      {formatTime(message.createdAt)}
+                    </span>
+                  ) : null}
                 </div>
-
-                {message.citations.length > 0 ? (
-                  <p className="mt-3 text-[0.6875rem] leading-relaxed text-subtle">
-                    {message.citations
-                      .slice(0, 3)
-                      .map((citation) => `${citation.title} — ${citation.author}`)
-                      .join(' · ')}
-                  </p>
-                ) : null}
               </li>
             ),
           )}
 
           {pending ? (
-            <li>
-              <p className="ruya-eyebrow mb-2">RUYA</p>
-              <p className="ruya-shimmer-text text-small">{t('chat.thinking')}</p>
+            <li className="flex items-start gap-3">
+              <RuyaMark />
+              <p className="ruya-shimmer-text mt-1.5 text-small">{t('chat.thinking')}</p>
             </li>
           ) : null}
         </ul>
@@ -191,14 +214,21 @@ export function ReadingChat({
           maxLength={2000}
           placeholder={t('chat.placeholder')}
           className={cn(
-            'min-h-[2.75rem] flex-1 resize-none rounded-ruya border border-border bg-surface px-3.5 py-3',
+            'min-h-[3rem] flex-1 resize-none rounded-full border border-border bg-surface px-4 py-3.5',
             'text-small text-foreground placeholder:text-subtle',
             'transition-[border-color,box-shadow] duration-200',
             'focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/12',
           )}
         />
-        <Button type="submit" size="md" loading={pending} disabled={question.trim().length === 0}>
-          {t('chat.send')}
+        <Button
+          type="submit"
+          size="iconLg"
+          loading={pending}
+          disabled={question.trim().length === 0}
+          aria-label={t('chat.send')}
+          className="rounded-full"
+        >
+          <ArrowUp className="size-4" aria-hidden="true" />
         </Button>
       </form>
     </section>

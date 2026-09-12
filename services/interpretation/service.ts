@@ -13,7 +13,6 @@ import { retrievePassages, STYLE_TRADITION_BIAS, type RetrievedPassage } from '@
 import {
   buildInterpretationMessages,
   PROMPT_VERSION,
-  STYLE_SECTIONS,
 } from '@/services/interpretation/prompt';
 import { synthesizeInterpretation } from '@/services/interpretation/heuristic';
 import {
@@ -258,17 +257,31 @@ export async function interpretDream(input: InterpretDreamInput): Promise<Interp
         style,
         status: 'READY',
         title: output.title,
-        summary: output.summary,
-        overall: output.interpretation.overall,
-        psychological: output.interpretation.psychological || null,
-        traditional: output.interpretation.traditional || null,
-        jungian: output.interpretation.jungian || null,
-        symbolic: output.interpretation.symbolic || null,
-        detectedPeople: output.detectedPeople,
-        detectedPlaces: output.detectedPlaces,
+        summary: deriveSummary(output.reading),
+        overall: output.reading,
+        /*
+         * The perspective columns are deliberately left empty. RUYA now speaks
+         * with one voice: the reading is a single piece of prose rather than a
+         * psychological, traditional, jungian and symbolic section in parallel.
+         * The columns remain so older rows stay readable.
+         */
+        psychological: null,
+        traditional: null,
+        jungian: null,
+        symbolic: null,
+        detectedPeople: extraction.people.slice(0, 6),
+        detectedPlaces: extraction.places.slice(0, 6),
         themes: output.themes,
-        symbolReadings: output.detectedSymbols as never,
-        reflectionQuestions: output.reflectionQuestions,
+        // "What stands out" is stored here, reusing the existing JSON column.
+        symbolReadings: output.standOut.map((item) => ({
+          name: item.label,
+          context: '',
+          meaning: item.note,
+          traditions: [],
+          sources: [],
+        })) as never,
+        gentlePerspective: output.gentlePerspective || null,
+        reflectionQuestions: [],
         disclaimers: output.disclaimers,
         confidence: output.confidence,
         groundingScore: Math.round(groundingScore * 1000) / 1000,
@@ -421,6 +434,8 @@ export interface InterpretationRecord {
   themes: string[];
   reflectionQuestions: string[];
   disclaimers: string[];
+  /** Closing reflective line. Null on readings produced before it existed. */
+  gentlePerspective: string | null;
   confidence: number;
   groundingScore: number;
   provider: string | null;
@@ -482,6 +497,7 @@ export async function getLatestInterpretation(
     themes: record.themes,
     reflectionQuestions: record.reflectionQuestions,
     disclaimers: record.disclaimers,
+    gentlePerspective: record.gentlePerspective,
     confidence: record.confidence,
     groundingScore: record.groundingScore,
     provider: record.provider,
@@ -517,9 +533,17 @@ function parseSymbolReadings(value: unknown): InterpretationRecord['symbolReadin
     );
 }
 
-/** Which perspective sections a style produces — used by the result UI. */
-export function sectionsForStyle(style: InterpretationStyle) {
-  return STYLE_SECTIONS[style];
+/**
+ * The stored summary is the opening of the reading.
+ *
+ * The reading card no longer shows a separate summary — the paragraphs are the
+ * reading — but the column is required and is useful for list views and search,
+ * so it is derived rather than asked for. That keeps a field's worth of output
+ * tokens out of every request.
+ */
+function deriveSummary(reading: string): string {
+  const first = reading.split(/\n{2,}/u)[0]?.trim() ?? reading.trim();
+  return first.length <= 320 ? first : `${first.slice(0, 317).trimEnd()}…`;
 }
 
 export type { Prisma };

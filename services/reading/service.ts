@@ -139,18 +139,22 @@ export async function listReadings(userId: string, filters: ReadingListFilters =
 /**
  * What the reading card renders.
  *
- * Deliberately narrow. The card is passed through a client boundary (the
- * "Chat about this" toggle), so anything on this object is serialised into the
- * page payload. Confidence, grounding score, provider and model are internal
- * and must never travel that far — the reader asked for a reading, not for how
- * it was produced.
+ * Deliberately narrow, and now deliberately source-free. The card is passed
+ * through a client boundary (the "Chat about this" toggle), so anything on this
+ * object is serialised into the page payload. Titles, authors, traditions,
+ * chapters, relevance, confidence, grounding score, provider and model are all
+ * internal — they are recorded in `ReferenceCitation` and on the interpretation
+ * row for auditing, and they have no way of reaching the reader because they
+ * are not on this type.
  */
 export interface ReadingCardData {
   title: string;
-  summary: string | null;
-  overall: string;
-  keyDetails: Array<{ name: string; meaning: string; traditions: string[] }>;
-  sources: Array<{ title: string; author: string; tradition: Tradition }>;
+  /** The reading itself, already split into paragraphs. */
+  paragraphs: string[];
+  /** Up to three things worth noticing. */
+  standOut: Array<{ label: string; note: string }>;
+  /** One short closing reflection. */
+  gentlePerspective: string | null;
 }
 
 export interface ReadingDetail {
@@ -187,29 +191,15 @@ export async function getReading(userId: string, readingId: string): Promise<Rea
 
   const detectedTopic = (reading.intent ?? reading.topics[0] ?? 'dream') as ReadingTopic;
 
-  // Only surface a symbol when the reading actually said something about it.
-  const keyDetails = (interpretation?.symbolReadings ?? [])
-    .filter((entry) => entry.meaning.trim().length > 0)
-    .slice(0, 4)
-    .map((entry) => ({
-      name: entry.name,
-      meaning: entry.meaning,
-      traditions: entry.traditions,
-    }));
+  const paragraphs = (interpretation?.overall ?? '')
+    .split(/\n{2,}/u)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
 
-  const seen = new Set<string>();
-  const sources = (interpretation?.citations ?? [])
-    .filter((citation) => {
-      if (seen.has(citation.documentId)) return false;
-      seen.add(citation.documentId);
-      return true;
-    })
-    .slice(0, 5)
-    .map((citation) => ({
-      title: citation.title,
-      author: citation.author,
-      tradition: citation.tradition,
-    }));
+  const standOut = (interpretation?.symbolReadings ?? [])
+    .filter((entry) => entry.name.trim().length > 0)
+    .slice(0, 3)
+    .map((entry) => ({ label: entry.name, note: entry.meaning }));
 
   return {
     id: reading.id,
@@ -220,10 +210,9 @@ export async function getReading(userId: string, readingId: string): Promise<Rea
     hasInterpretation: Boolean(interpretation),
     card: {
       title: interpretation?.title ?? reading.title,
-      summary: interpretation?.summary ?? null,
-      overall: interpretation?.overall ?? '',
-      keyDetails,
-      sources,
+      paragraphs,
+      standOut,
+      gentlePerspective: interpretation?.gentlePerspective ?? null,
     },
   };
 }

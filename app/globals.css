@@ -597,8 +597,13 @@
 }
 /* --------------------------------------------------------------------------
    Reading ceremony
-   A halo that breathes and a few symbol fragments drifting around it. Both are
-   slow and low-contrast on purpose: the ceremony should feel calm, not busy.
+   A halo that breathes, thin gold orbits turning slowly, and a few small
+   accents riding them. All CSS/SVG, no imagery: the whole thing costs a couple
+   of hundred bytes and stays sharp at any density.
+
+   Every animation is switched off under `prefers-reduced-motion`, which is why
+   they are classes rather than inline styles — the media query can only reach
+   them this way.
    -------------------------------------------------------------------------- */
 @keyframes ruya-halo-pulse {
   0%,
@@ -608,19 +613,68 @@
   }
   50% {
     opacity: 0.85;
-    transform: scale(1.05);
+    transform: scale(1.04);
   }
 }
 
-@keyframes ruya-fragment-float {
+@keyframes ruya-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ruya-orbit-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes ruya-twinkle {
   0%,
   100% {
-    opacity: 0.18;
-    margin-top: 0;
+    opacity: 0.25;
   }
   50% {
-    opacity: 0.42;
-    margin-top: -0.5rem;
+    opacity: 0.75;
+  }
+}
+
+.ruya-ceremony-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ruya-halo-pulse 5.2s ease-in-out infinite;
+}
+
+.ruya-orbit-slow,
+.ruya-orbit-slower {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ruya-orbit-slow {
+  animation: ruya-orbit 38s linear infinite;
+}
+
+.ruya-orbit-slower {
+  animation: ruya-orbit-reverse 58s linear infinite;
+}
+
+.ruya-twinkle {
+  animation: ruya-twinkle 3.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruya-ceremony-halo,
+  .ruya-orbit-slow,
+  .ruya-orbit-slower,
+  .ruya-twinkle {
+    animation: none !important;
   }
 }
 /* --------------------------------------------------------------------------

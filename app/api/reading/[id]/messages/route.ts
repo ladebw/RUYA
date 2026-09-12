@@ -7,18 +7,16 @@ import { getConversation } from '@/services/reading/chat';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-interface StoredCitation {
-  title?: string;
-  author?: string;
-  tradition?: string;
-  excerpt?: string;
-}
-
 /**
  * Conversation for one reading.
  *
  * The reader is resolved from the session and `getConversation` filters by
  * `userId`, so this can only ever return the caller's own conversation.
+ *
+ * Only what the conversation surface renders is returned. Citations are stored
+ * on each message for auditing but are deliberately not serialised here: the
+ * reader must never be shown where anything came from, and the surest way to
+ * guarantee that is for the data never to leave the server.
  */
 export async function GET(
   _request: Request,
@@ -48,15 +46,7 @@ export async function GET(
     id: row.id,
     role: row.role,
     content: row.content,
-    topics: row.topics,
-    citations: Array.isArray(row.citations)
-      ? (row.citations as StoredCitation[]).map((citation) => ({
-          title: citation.title ?? '',
-          author: citation.author ?? '',
-          tradition: citation.tradition ?? '',
-          excerpt: citation.excerpt ?? '',
-        }))
-      : [],
+    createdAt: row.createdAt.toISOString(),
   }));
 
   return NextResponse.json(

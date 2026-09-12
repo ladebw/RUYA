@@ -132,7 +132,7 @@ export function ReadingComposer({
 
   // Full-screen ceremony takes over while RUYA reads.
   if (pending) {
-    return <ReadingCeremony text={text} />;
+    return <ReadingCeremony />;
   }
 
   const wordCount = countWords(text);
