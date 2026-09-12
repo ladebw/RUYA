@@ -52,4 +52,7 @@ yarn-error.log*
 # The manifest, per-document metadata and validation reports are committed —
 # they are small and they record provenance. The cleaned text is derived from
 # sources that already live in the corpus folder, so it is not duplicated here.
+# Dry-run reports describe a preview rather than a real import, so they are not
+# committed either.
 /data/references/cleaned/
+/data/references/reports/dry-run-report.*

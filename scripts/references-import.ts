@@ -92,8 +92,16 @@ async function main(): Promise<void> {
 
   const reportsDir = path.join(args.outputDir, 'reports');
   mkdirSync(reportsDir, { recursive: true });
-  writeFileSync(path.join(reportsDir, 'validation-report.md'), buildMarkdownReport(summary), 'utf8');
-  writeFileSync(path.join(reportsDir, 'validation-report.json'), buildJsonReport(summary), 'utf8');
+
+  /*
+   * A dry run reports to its own files. The canonical `validation-report.*`
+   * describes the last real import and must not be overwritten by a preview —
+   * that is how the committed report ended up claiming no database rows were
+   * written while the database was full.
+   */
+  const base = args.dryRun ? 'dry-run-report' : 'validation-report';
+  writeFileSync(path.join(reportsDir, `${base}.md`), buildMarkdownReport(summary), 'utf8');
+  writeFileSync(path.join(reportsDir, `${base}.json`), buildJsonReport(summary), 'utf8');
 
   // --- Console summary -----------------------------------------------------
   const rows = summary.books.map((book) => [
@@ -132,8 +140,10 @@ async function main(): Promise<void> {
   console.info(`Awaiting embeddings     : ${summary.documentsAwaitingEmbeddings}`);
   console.info(`Suspicious files        : ${summary.suspiciousFiles.length}`);
   console.info('');
-  console.info(`Report: ${path.join(reportsDir, 'validation-report.md')}`);
-  if (summary.dryRun) console.info('Dry run — no database rows were written.');
+  console.info(`Report: ${path.join(reportsDir, `${base}.md`)}`);
+  if (summary.dryRun) {
+    console.info('Dry run — no database rows and no artifacts were written.');
+  }
 }
 
 main().catch((error: unknown) => {

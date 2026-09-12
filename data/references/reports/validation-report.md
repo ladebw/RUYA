@@ -2,7 +2,7 @@
 
 - **Source:** `C:\Users\DELL\Desktop\RUYA-DATA`
 - **Artifacts:** `C:\Users\DELL\Desktop\RUYA\data\references`
-- **Run:** 2026-09-12T03:52:25.118Z → 2026-09-12T03:53:03.367Z (38.2s)
+- **Run:** 2026-09-12T04:17:05.287Z → 2026-09-12T04:17:38.543Z (33.3s)
 - **Mode:** import
 - **Embedder:** MOCK / `ruya-local-hash-v1` — local hashing embedder, not a semantic model
 - **Embedding mode:** none

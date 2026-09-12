@@ -556,7 +556,18 @@ export async function runImport(options: PipelineOptions): Promise<ImportSummary
     failures,
   };
 
-  await writeArtifacts(options.outputDir, prepared, manifest);
+  /*
+   * A dry run writes no artifacts at all.
+   *
+   * It is an analysis, and the canonical manifest, metadata and validation
+   * report describe the last *real* import. Letting a preview overwrite them
+   * would leave the committed record claiming no database rows were written
+   * while the database was full — the report must describe what happened, not
+   * the most recent thing anyone ran.
+   */
+  if (!dryRun) {
+    await writeArtifacts(options.outputDir, prepared, manifest);
+  }
 
   // --- Persist -------------------------------------------------------------
   const rows: BookReportRow[] = [];
