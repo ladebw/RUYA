@@ -31,7 +31,8 @@ intuition module reports prediction statistics exactly as recorded.
 - [Testing](#testing)
 - [AI providers](#ai-providers)
 - [Reference ingestion (RAG)](#reference-ingestion-rag)
-- [The time-aware theme system](#the-time-aware-theme-system)
+- [Themes](#themes)
+- [Home exploration artwork](#home-exploration-artwork)
 - [Internationalisation and RTL](#internationalisation-and-rtl)
 - [PWA and offline](#pwa-and-offline)
 - [Security model](#security-model)
@@ -47,9 +48,10 @@ intuition module reports prediction statistics exactly as recorded.
 
 - Landing page, authentication (sign up, sign in, sign out, forgot/reset
   password, email verification), seven-screen onboarding
-- Personalised home with streak, recurring symbols, latest insight, recent
-  dreams and frequent emotions — every section has a designed empty state and
-  **no insight is fabricated when there is not enough data**
+- Home is a discovery page, not a dashboard: one heading, one universal way in,
+  and eight large image cards for the kinds of things people bring RUYA. Tapping
+  a card opens the same universal input with a matching placeholder — the
+  categories are invitations, never modes, and no per-category tool exists
 - Dream interpretation flow with text entry, browser dictation, optional
   prompts, interpretation-style selection, local draft autosave and a
   progressive (non-numeric) generation state
@@ -117,8 +119,8 @@ db/                     Prisma client + ownership helpers
 lib/                    env, i18n, theme, validation, utils
 content/                locales, curated symbols, reference library packs
 prisma/                 schema, migrations, seed
-public/                 manifest, service worker, generated icons
-scripts/                icon generator
+public/                 manifest, service worker, generated icons, card artwork
+scripts/                icon generator, Home card artwork generator
 tests/                  unit, integration and component suites
 ```
 
@@ -433,66 +435,98 @@ shown and a re-index button).
 
 ---
 
-## The time-aware theme system
+## Themes
 
-RUYA has **four atmospheres**, not a light mode and a dark mode. They are four
-lighting conditions applied to one design system: typography, spacing, layout,
-component shapes and brand hierarchy are identical across all four.
-
-| Period | Local time | Mood |
-| --- | --- | --- |
-| Dawn | 05:00 – 07:59 | quiet, soft, awakening |
-| Day | 08:00 – 16:59 | clean, calm, focused |
-| Dusk | 17:00 – 19:59 | reflective, warm, transitional |
-| Night | 20:00 – 04:59 | deep, peaceful, intimate |
+RUYA has **two appearances**, Light and Dark — not a light mode bolted onto a
+dark product, but two lighting conditions applied to one design system.
+Typography, spacing, layout, component shapes and brand hierarchy are identical
+across both. There is no automatic, scheduled or time-of-day switching: the
+reader chooses, and RUYA stays there.
 
 **Core logic** (`lib/theme/`, framework-free and unit-tested):
 
 ```ts
-getTimeTheme(date)            // → 'dawn' | 'day' | 'dusk' | 'night'
-getNextThemeBoundary(date)    // → the next boundary instant
-msUntilNextThemeBoundary(date)
-resolveTheme(preference, date)
-getTimeGreeting(date)
+THEME_MODES            // ['light', 'dark']
+DEFAULT_THEME_MODE     // 'light' — RUYA's canonical appearance
+FALLBACK_THEME_MODE    // used before a preference is known, or if storage fails
+isThemeMode(value)     // narrows unknown → ThemeMode
 ```
 
-**Design tokens.** Components never check which theme is active. They consume
-semantic variables only — `--ruya-background`, `--ruya-surface`,
-`--ruya-surface-elevated`, `--ruya-text`, `--ruya-text-muted`, `--ruya-border`,
-`--ruya-accent`, `--ruya-accent-soft`, `--ruya-shadow`, `--ruya-overlay` and
-friends — mapped into Tailwind utilities (`bg-surface`, `text-muted`,
-`border-border`, …) in `app/globals.css`. There are four token blocks, one per
-atmosphere, and no hardcoded colours anywhere else.
+**Design tokens.** Components never check which appearance is active. They
+consume semantic variables only — `--ruya-background`, `--ruya-surface`,
+`--ruya-surface-elevated`, `--ruya-text`, `--ruya-text-muted`,
+`--ruya-border`, `--ruya-accent`, `--ruya-accent-soft`, `--ruya-shadow`,
+`--ruya-overlay` and friends — mapped into Tailwind utilities
+(`bg-surface`, `text-muted`, `border-border`, …) in `app/globals.css`.
+There are exactly two token blocks, one per appearance, and no hardcoded colours
+anywhere else. A test asserts both blocks define the same token names, because a
+token present in one and missing from the other is the classic cause of a control
+rendering in the wrong colour after a switch.
 
-**Transition.** Four fixed gradient layers cross-fade over ~800 ms. A single
-`ruya-theme-transition` class is applied to `<html>` for ~900 ms around an actual
-change, so hover and press feedback are never hijacked. Under
-`prefers-reduced-motion` the change is effectively instant and all animations are
-suppressed.
+**Contrast is tested, not eyeballed.** `tests/unit/theme-contrast.test.ts`
+computes the WCAG ratio for every surface/label pairing the components actually
+render — buttons, chips, badges, links, meta text, the active navigation item —
+in both appearances, and fails below AA.
 
-**Scheduler.** One timer is aimed at the next boundary — there is no polling. The
-theme is also re-evaluated when the tab becomes visible, on focus, on
-`pageshow`, on `online`, and on Chromium's `timezonechange`, which covers device
-resume and travel.
+**Transition.** Two stacked gradient layers cross-fade. Only opacity changes,
+which the compositor handles without repainting. A single
+`ruya-theme-transition` class is applied to `<html>` for ~900 ms around an
+actual change, so hover and press feedback are never hijacked. Under
+`prefers-reduced-motion` the change is effectively instant and other animation
+is suppressed.
 
 **No flash, no hydration mismatch.** An inline, render-blocking bootstrap script
-in `<head>` (`lib/theme/bootstrap.ts`) reads the locally stored preference,
-computes the atmosphere from the device clock, and writes `data-theme`,
-`data-theme-preference`, `color-scheme` and the `theme-color` meta tag before the
-first paint. `<html>` is marked `suppressHydrationWarning`.
+in `<head>` (`lib/theme/bootstrap.ts`) reads the stored mode and writes
+`data-theme`, `data-theme-preference`, `color-scheme` and the
+`theme-color` meta tag before the first paint, so the reader never sees a flash
+of the wrong appearance. The same script applies the stored locale's `lang` and
+`dir`, so an Arabic reader never sees a flash of left-to-right layout either.
+`<html>` is marked `suppressHydrationWarning`.
 
-**Preference.** Profile → Appearance offers Automatic, Dawn, Day, Dusk and Night.
-Automatic is the default and follows the **device's local time** — no location
-permission, no GPS, no server round-trip. A manual choice is written to
-`localStorage` first (so it applies instantly and works offline) and synced to the
-account afterwards. The local value wins on the device; the account value is only
-adopted when the device has none.
+**Preference.** Profile → Appearance offers Light and Dark. The choice is written
+to `localStorage` first — so it applies instantly, on the very next frame, and
+works offline — and synced to the account afterwards. The local value wins on the
+device; the account value is only adopted when the device has none.
 
-**Development preview.** A floating switcher lets a developer pin each atmosphere
-for visual QA. It is rendered only when `NODE_ENV !== 'production'`.
+**Legacy values.** The account enum in Postgres still carries the retired
+time-of-day values (`AUTOMATIC`, `DAWN`, `DAY`, `DUSK`, `NIGHT`) rather
+than being migrated destructively: `NIGHT` maps to dark and everything else to
+light, and new writes are `DAY`/`NIGHT`. A device still holding the old
+`ruya.theme-preference` key is migrated once on first load and the key removed.
 
-**Presentation only.** The atmosphere never influences interpretation. There is
-no code path from `TimeTheme` into any AI or retrieval service.
+---
+
+## Home exploration artwork
+
+The eight Home cards are illustrated by `scripts/generate-explore-art.mjs`, which
+draws each one as SVG (midnight gradient, a warm gold light source, a seeded star
+field, gold line art for the motif, vignette, then composited film grain) and
+encodes it to WebP through `sharp`. The set is deterministic: re-running the
+script reproduces identical files.
+
+**Provenance and licence.** The artwork is **generated in this repository**, so it
+carries no third-party licence, no attribution requirement and no share-alike
+obligation — nothing needs to be credited and nothing restricts commercial use.
+That was a deliberate choice rather than a shortcut:
+
+- The CC0 / public-domain pool is mostly snapshots — a dog in a living room for
+  *Fortune telling*, a dead bird for *Clairvoyance*, a cartoon moon for
+  *Dream interpretation*.
+- Wikimedia Commons returns clinical ophthalmology macros for "eye" and material
+  under CC BY-SA, which would add attribution and share-alike obligations.
+- The Unsplash and Pexels APIs reject unauthenticated requests, and their sites
+  block scraping, so no permissively licensed photograph could be fetched and
+  bundled legitimately.
+
+Generated art also keeps all eight cards tonally consistent — mixed stock
+photography reads as a patchwork and makes a product look cheaper, not more
+premium — and holds the whole set to ~117 KB.
+
+**Swapping in photography later.** Artwork is data, not markup. Point an entry's
+`image.src` in `features/reading/examples.ts` at a real photograph and nothing
+else changes; the card is `next/image` with `fill` and a `sizes` hint, so any
+landscape image at 1200px or wider is optimised automatically. The only caveat is
+that a replacement should be dark enough for the gold arrow button to sit on it.
 
 ---
 

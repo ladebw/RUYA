@@ -81,6 +81,11 @@ const PAIRS: Array<{ label: string; bg: string; fg: string }> = [
   { label: 'outline button on subtle', bg: '--ruya-background-subtle', fg: '--ruya-text' },
   { label: 'ghost button', bg: '--ruya-surface', fg: '--ruya-text-muted' },
   { label: 'accent button / chip / badge', bg: '--ruya-accent-soft', fg: '--ruya-accent-strong' },
+  {
+    label: 'explore card arrow hover',
+    bg: '--ruya-accent-strong',
+    fg: '--ruya-background',
+  },
   { label: 'accent link on page', bg: '--ruya-background', fg: '--ruya-accent-strong' },
   { label: 'accent link on card', bg: '--ruya-surface', fg: '--ruya-accent-strong' },
   { label: 'danger button', bg: '--ruya-danger', fg: '--ruya-danger-text' },

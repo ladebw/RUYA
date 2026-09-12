@@ -247,8 +247,8 @@
                  "emptyInsightBody":  "RUYA a besoin de quelques rêves pour que les motifs aient du sens.",
                  "emptyEmotionsTitle":  "Aucun motif émotionnel pour l\u0027instant",
                  "emptyEmotionsBody":  "Les émotions détectées dans vos rêves seront résumées ici.",
-                 "headline":  "Apportez à RUYA ce qui vous occupe.",
-                 "subhead":  "Un rêve, un signe, un nombre, un symbole, une question qui ne vous lâche pas.",
+                 "headline":  "Qu\u0027aimeriez-vous explorer ?",
+                 "subhead":  "Posez votre question. RUYA trouvera ce qui est pertinent et vous guidera avec ses références.",
                  "cta":  "Commencer une lecture",
                  "examplesLabel":  "Ou partez de quelque chose comme"
              },
@@ -720,6 +720,14 @@
                      "symbolsPlaceholder":  "Que signifie…",
                      "tarotTitle":  "Signification du tarot",
                      "tarotBody":  "Une carte tirée, ou une carte que vous revoyez.",
-                     "tarotPlaceholder":  "J\u0027ai tiré la carte…"
+                     "tarotPlaceholder":  "J\u0027ai tiré la carte…",
+                     "dreamAlt":  "Un croissant de lune au-dessus de nuages, la nuit",
+                     "clairvoyanceAlt":  "Un œil ouvert à l\u0027iris doré",
+                     "fortuneAlt":  "Une boule de cristal près d\u0027une bougie allumée",
+                     "astrologyAlt":  "Une roue du zodiaque entourée d\u0027étoiles",
+                     "numerologyAlt":  "Des chiffres flottant dans un ciel sombre",
+                     "signsAlt":  "Une plume blanche",
+                     "symbolsAlt":  "Un hibou qui observe depuis une branche",
+                     "tarotAlt":  "Trois cartes de tarot en éventail"
                  }
 }

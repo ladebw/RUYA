@@ -1,6 +1,37 @@
+import os from 'node:os';
+
 import type { NextConfig } from 'next';
 
 const isDev = process.env.NODE_ENV !== 'production';
+
+/**
+ * Hosts the dev server should treat as first-party.
+ *
+ * When the app is opened from a phone over the LAN, the browser loads the page
+ * from e.g. http://192.168.1.102:3000 and then requests Next's own dev assets
+ * from that same host. Next sees a host that is not localhost and reports a
+ * cross-origin request to /_next/*; a future major version will reject these
+ * outright rather than warn.
+ *
+ * The addresses are read from this machine instead of being hardcoded, because
+ * they come from DHCP and change between networks. Development only.
+ */
+function allowedDevOrigins(): string[] {
+  if (!isDev) return [];
+
+  const hosts = new Set(['localhost', '127.0.0.1']);
+
+  for (const addresses of Object.values(os.networkInterfaces())) {
+    for (const address of addresses ?? []) {
+      if (address.internal) continue;
+      // Node reports `family` as 'IPv4' on current versions and 4 on older ones.
+      const family = String(address.family);
+      if (family === 'IPv4' || family === '4') hosts.add(address.address);
+    }
+  }
+
+  return [...hosts];
+}
 
 /**
  * Content-Security-Policy is intentionally permissive for `script-src` in
@@ -53,6 +84,9 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react'],
   },
+  // Lets a phone on the LAN load the app without Next flagging its own dev
+  // assets as cross-origin. See allowedDevOrigins() above.
+  allowedDevOrigins: allowedDevOrigins(),
   async redirects() {
     /*
      * Retired routes.

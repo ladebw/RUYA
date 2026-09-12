@@ -3,7 +3,7 @@
 /* ==========================================================================
    RUYA design tokens
    --------------------------------------------------------------------------
-   One design system, four lighting conditions. Components only ever consume
+   One design system, two lighting conditions. Components only ever consume
    the semantic tokens below (--ruya-*), never the raw palette, so they never
    need to know which atmosphere is active.
    ========================================================================== */
@@ -94,9 +94,6 @@
 }
 
 /* --------------------------------------------------------------------------
-   DAWN — 05:00–07:59 · quiet, soft, awakening
-   -------------------------------------------------------------------------- */
-/* --------------------------------------------------------------------------
    LIGHT — RUYA's canonical appearance
    -------------------------------------------------------------------------- */
 :root,
@@ -142,9 +139,6 @@
   --ruya-shadow-lg: 0 2px 4px rgb(38 32 18 / 0.05), 0 28px 60px -28px rgb(38 32 18 / 0.24);
 }
 
-/* --------------------------------------------------------------------------
-   DUSK — 17:00–19:59 · reflective, warm, transitioning
-   -------------------------------------------------------------------------- */
 /* --------------------------------------------------------------------------
    DARK — the same design system, lit from the other side
    -------------------------------------------------------------------------- */
@@ -507,6 +501,8 @@
   .ruya-stagger > *:nth-child(4) { animation-delay: 180ms; }
   .ruya-stagger > *:nth-child(5) { animation-delay: 240ms; }
   .ruya-stagger > *:nth-child(6) { animation-delay: 300ms; }
+  .ruya-stagger > *:nth-child(7) { animation-delay: 360ms; }
+  .ruya-stagger > *:nth-child(8) { animation-delay: 420ms; }
 
   .ruya-shimmer-text {
     background-image: linear-gradient(

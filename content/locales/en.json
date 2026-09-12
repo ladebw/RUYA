@@ -247,8 +247,8 @@
                  "emptyInsightBody":  "RUYA needs a few dreams before patterns become meaningful.",
                  "emptyEmotionsTitle":  "No emotional patterns yet",
                  "emptyEmotionsBody":  "Emotions detected in your dreams will be summarised here.",
-                 "headline":  "Bring RUYA what is on your mind.",
-                 "subhead":  "A dream, a sign, a number, a symbol, a question you cannot shake.",
+                 "headline":  "What would you like to explore?",
+                 "subhead":  "Ask anything. RUYA will find what is relevant and guide you with its references.",
                  "cta":  "Start a reading",
                  "examplesLabel":  "Or start from something like this"
              },
@@ -720,6 +720,14 @@
                      "symbolsPlaceholder":  "What does it mean when…",
                      "tarotTitle":  "Tarot meanings",
                      "tarotBody":  "A card you drew, or one you keep seeing.",
-                     "tarotPlaceholder":  "I drew the card…"
+                     "tarotPlaceholder":  "I drew the card…",
+                     "dreamAlt":  "A crescent moon above soft clouds at night",
+                     "clairvoyanceAlt":  "An open eye with a golden iris",
+                     "fortuneAlt":  "A crystal ball beside a lit candle",
+                     "astrologyAlt":  "A zodiac wheel ringed with stars",
+                     "numerologyAlt":  "Numerals drifting in a dark sky",
+                     "signsAlt":  "A single white feather",
+                     "symbolsAlt":  "An owl watching from a branch",
+                     "tarotAlt":  "Three tarot cards fanned out"
                  }
 }
