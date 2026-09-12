@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Newsreader } from 'next/font/google';
+import localFont from 'next/font/local';
 
 import { Atmosphere } from '@/components/theme/atmosphere';
 import { ThemeBootstrapScript } from '@/components/theme/theme-bootstrap-script';
@@ -25,6 +26,22 @@ const serif = Newsreader({
   display: 'swap',
   weight: ['300', '400', '500'],
   style: ['normal', 'italic'],
+});
+
+/**
+ * The Arabic wordmark face.
+ *
+ * Rakkas is a display Naskh used only for the RUYA wordmark when the interface
+ * is Arabic. It is not applied to body or heading text — a display face at
+ * paragraph sizes is hard to read — so this has no effect on Latin locales and
+ * does not change the sans/serif pairing anywhere else.
+ */
+const arabicDisplay = localFont({
+  src: '../public/fonts/Rakkas-Regular.ttf',
+  variable: '--font-ruya-arabic',
+  display: 'swap',
+  weight: '400',
+  fallback: ['Noto Naskh Arabic', 'Segoe UI', 'serif'],
 });
 
 export const metadata: Metadata = {
@@ -90,7 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       data-theme-preference="light"
       // The inline bootstrap script sets theme/lang/dir before paint.
       suppressHydrationWarning
-      className={`${sans.variable} ${serif.variable}`}
+      className={`${sans.variable} ${serif.variable} ${arabicDisplay.variable}`}
     >
       <head>
         <ThemeBootstrapScript />

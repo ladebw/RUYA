@@ -174,9 +174,26 @@ describe('I18nProvider and right-to-left layout', () => {
 });
 
 describe('Logo', () => {
-  it('always renders the complete word RUYA', () => {
+  it('always renders the complete Latin word RUYA', () => {
     render(<Logo />);
     expect(screen.getByText('RUYA')).toBeTruthy();
+  });
+
+  it('also renders the Arabic wordmark, marked as Arabic and RTL', () => {
+    // Both forms live in the DOM; a `html[lang="ar"]` rule picks which paints,
+    // so the correct wordmark is on screen from the first frame.
+    const { container } = render(<Logo />);
+    const arabic = container.querySelector('.ruya-wordmark-arabic');
+
+    expect(arabic).not.toBeNull();
+    expect(arabic?.textContent).toContain('رؤيا');
+    expect(arabic?.getAttribute('lang')).toBe('ar');
+    expect(arabic?.getAttribute('dir')).toBe('rtl');
+  });
+
+  it('marks the Latin form so the stylesheet can swap them', () => {
+    const { container } = render(<Logo />);
+    expect(container.querySelector('.ruya-wordmark-latin')?.textContent).toContain('RUYA');
   });
 
   it('renders as a labelled link when given an href', () => {
@@ -188,6 +205,17 @@ describe('Logo', () => {
   it('never replaces the wordmark with a time icon', () => {
     const { container } = render(<Logo accentDot />);
     expect(container.textContent).toContain('RUYA');
+    expect(container.textContent).toContain('رؤيا');
     expect(container.querySelector('svg')).toBeNull();
+  });
+
+  it('does not apply Latin letter-spacing to the Arabic form', () => {
+    const { container } = render(<Logo />);
+    const arabicClasses = container.querySelector('.ruya-wordmark-arabic')?.className ?? '';
+    const latinClasses = container.querySelector('.ruya-wordmark-latin')?.className ?? '';
+
+    // Tracking would break the joins between Arabic letters.
+    expect(arabicClasses).not.toMatch(/tracking-/);
+    expect(latinClasses).toMatch(/tracking-/);
   });
 });

@@ -1,5 +1,39 @@
 import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
+
+/**
+ * RUYA's custom font-size scale.
+ *
+ * These live in `@theme` in app/globals.css. Listing them here is what keeps
+ * `cn()` correct, and it is not cosmetic:
+ *
+ * tailwind-merge assigns `text-*` classes to a conflict group. Its built-in
+ * font-size list is the stock Tailwind scale (xs, sm, base, lg, …), so a custom
+ * name like `text-body` does not match it and falls through to the
+ * `text-color` group instead. `text-body` and `text-primary-foreground` then
+ * look like two competing colours, the later one wins, and the real colour is
+ * dropped — which is how a primary button ended up with an invisible label in
+ * Light mode.
+ *
+ * Registering the scale as font sizes puts them back in the right group.
+ */
+export const RUYA_FONT_SIZES = [
+  'display',
+  'title',
+  'heading',
+  'subheading',
+  'body',
+  'small',
+  'micro',
+] as const;
+
+const twMerge = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      'font-size': [{ text: [...RUYA_FONT_SIZES] }],
+    },
+  },
+});
 
 /** Merge conditional class names, resolving Tailwind conflicts. */
 export function cn(...inputs: ClassValue[]): string {

@@ -200,6 +200,8 @@
       'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     --ruya-font-serif: var(--font-ruya-serif), 'Iowan Old Style', 'Palatino Linotype',
       'Book Antiqua', Georgia, 'Times New Roman', serif;
+    /* Arabic wordmark only — see the Wordmark section at the end of this file. */
+    --ruya-font-arabic: var(--font-ruya-arabic), 'Noto Naskh Arabic', 'Segoe UI', serif;
   }
 
   *,
@@ -624,4 +626,27 @@
     opacity: 0.42;
     margin-top: -0.5rem;
   }
+}
+/* --------------------------------------------------------------------------
+   Wordmark
+   The brand is RUYA in Latin locales and رؤيا in Arabic. Both forms are always
+   in the DOM and the document's `lang` decides which is painted — no client
+   JavaScript, and correct on the very first frame because the bootstrap script
+   sets `lang` before paint.
+
+   Letter-spacing is deliberately reset for the Arabic form: Arabic is cursive,
+   and tracking visually breaks the joins between letters.
+   -------------------------------------------------------------------------- */
+.ruya-wordmark-arabic {
+  display: none;
+}
+
+html[lang='ar'] .ruya-wordmark-latin {
+  display: none;
+}
+
+html[lang='ar'] .ruya-wordmark-arabic {
+  display: inline-block;
+  font-family: var(--ruya-font-arabic);
+  letter-spacing: normal;
 }
