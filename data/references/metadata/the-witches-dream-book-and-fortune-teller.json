@@ -1,0 +1,71 @@
+{
+  "fileName": "The Witches' Dream Book; and Fortune Teller.txt",
+  "slug": "the-witches-dream-book-and-fortune-teller",
+  "title": "The Witches' Dream Book; and Fortune Teller",
+  "author": "A. H. Noe",
+  "language": "en",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": 1885,
+  "gutenberg": {
+    "title": "The Witches' Dream Book; and Fortune Teller",
+    "author": "A. H. Noe",
+    "language": "English",
+    "releaseDate": "January 3, 2017 [eBook #53879]",
+    "releaseYear": 2017,
+    "updatedDate": null,
+    "ebookId": "53879",
+    "credits": "Produced by Chris Curnow and the Online Distributed",
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #53879, released January 3, 2017 [eBook #53879]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "7b8680e82d64251d350a45d2da8655bd0915e88a8b53803fc09ce4422797077a",
+  "contentHash": "7f621c2e76da5ae04caa6d9f0e723a62e9a93cde3682930bee77e81aa1aa0bf3",
+  "sizeBytes": 370930,
+  "cleanChars": 334584,
+  "cleaning": {
+    "pageNumberLines": 0,
+    "hyphenJoins": 0,
+    "hyphenCompounds": 0,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 5,
+    "blankRunsCollapsed": 191,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "dream_interpretation",
+      "occult_historical",
+      "fortune_telling",
+      "omens"
+    ],
+    "quality": "HIGH",
+    "ragEnabled": true,
+    "excludedReason": null,
+    "tradition": "FOLKLORE",
+    "evidence": {
+      "referenceDensity": 18.8,
+      "narrativeDensity": 0.33,
+      "folkloreDensity": 0.08,
+      "dialogueRatio": 0.025,
+      "garbledTokenRatio": 0.0006,
+      "wordCount": 59951,
+      "topSignals": [
+        "dream_interpretation(12.0)",
+        "occult_historical(6.6)",
+        "fortune_telling(6.3)",
+        "omens(2.2)",
+        "signs_synchronicity(0.7)"
+      ]
+    }
+  },
+  "structure": {
+    "strategy": "flat",
+    "chapters": 1,
+    "sections": 32
+  },
+  "chunks": 151,
+  "warnings": []
+}

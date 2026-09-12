@@ -1,0 +1,66 @@
+{
+  "fileName": "The Celtic Twilight.txt",
+  "slug": "the-celtic-twilight",
+  "title": "The Celtic Twilight",
+  "author": "W. B. Yeats",
+  "language": "en",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": null,
+  "gutenberg": {
+    "title": "The Celtic Twilight",
+    "author": "W. B. Yeats",
+    "language": "English",
+    "releaseDate": "December 1, 2003 [eBook #10459]",
+    "releaseYear": 2003,
+    "updatedDate": null,
+    "ebookId": "10459",
+    "credits": "Produced by Carrie Lorenz. Special thanks to John B. Hare, redactor for this text and significant contributor to its preparation for PG",
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #10459, released December 1, 2003 [eBook #10459]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "bc3caf300980e91d5408fbfb1938b181c423bf92dd9561ccc29750325cf8df85",
+  "contentHash": "e660bea5afea0172cab0fc86da7cd80e9e48535519152c0c015a9d489ac073e2",
+  "sizeBytes": 232281,
+  "cleanChars": 205348,
+  "cleaning": {
+    "pageNumberLines": 21,
+    "hyphenJoins": 15,
+    "hyphenCompounds": 0,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 0,
+    "blankRunsCollapsed": 257,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "folklore",
+      "mythology"
+    ],
+    "quality": "MEDIUM",
+    "ragEnabled": true,
+    "excludedReason": null,
+    "tradition": "MYTHOLOGY",
+    "evidence": {
+      "referenceDensity": 0.05,
+      "narrativeDensity": 6.6,
+      "folkloreDensity": 0.8,
+      "dialogueRatio": 0.237,
+      "garbledTokenRatio": 0.001,
+      "wordCount": 40132,
+      "topSignals": [
+        "folklore(6.9)",
+        "mythology(6.3)"
+      ]
+    }
+  },
+  "structure": {
+    "strategy": "flat",
+    "chapters": 1,
+    "sections": 42
+  },
+  "chunks": 112,
+  "warnings": []
+}

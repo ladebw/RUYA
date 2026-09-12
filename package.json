@@ -18,6 +18,9 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset --force",
+    "references:import": "tsx scripts/references-import.ts",
+    "references:reindex": "tsx scripts/references-reindex.ts",
+    "references:verify": "tsx scripts/references-verify.ts",
     "verify": "npm run lint && npm run typecheck && npm run test && npm run build"
   },
   "prisma": {

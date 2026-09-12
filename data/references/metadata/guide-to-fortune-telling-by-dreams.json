@@ -1,0 +1,70 @@
+{
+  "fileName": "Guide to Fortune-Telling by Dreams.txt",
+  "slug": "guide-to-fortune-telling-by-dreams",
+  "title": "Guide to Fortune-Telling by Dreams",
+  "author": "Anonymous",
+  "language": "en",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": null,
+  "gutenberg": {
+    "title": "Guide to Fortune-Telling by Dreams",
+    "author": "Anonymous",
+    "language": "English",
+    "releaseDate": "May 17, 2021 [eBook #65367]",
+    "releaseYear": 2021,
+    "updatedDate": null,
+    "ebookId": "65367",
+    "credits": "Demian Katz, Craig Kirkwood, and the Online Distributed Proofreading Team at https://www.pgdp.net (Images courtesy of the Digital Library@Villanova University (http://digital.library.villanova.edu/))",
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #65367, released May 17, 2021 [eBook #65367]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "59c639e44a7ee24ae245ecff3bac0c9343e5b04d6737cc7d02125537a01de4ed",
+  "contentHash": "0877029bcfd8dc8283f33bb9ffe998821b21f8850c1dbdcce19d63ccf16d9c26",
+  "sizeBytes": 41207,
+  "cleanChars": 20555,
+  "cleaning": {
+    "pageNumberLines": 0,
+    "hyphenJoins": 0,
+    "hyphenCompounds": 0,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 0,
+    "blankRunsCollapsed": 11,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "dream_interpretation",
+      "fortune_telling",
+      "omens",
+      "occult_historical"
+    ],
+    "quality": "HIGH",
+    "ragEnabled": true,
+    "excludedReason": null,
+    "tradition": "FOLKLORE",
+    "evidence": {
+      "referenceDensity": 24.91,
+      "narrativeDensity": 0,
+      "folkloreDensity": 0,
+      "dialogueRatio": 0.035,
+      "garbledTokenRatio": 0.0011,
+      "wordCount": 3613,
+      "topSignals": [
+        "dream_interpretation(12.0)",
+        "fortune_telling(6.0)",
+        "omens(3.3)",
+        "occult_historical(2.5)"
+      ]
+    }
+  },
+  "structure": {
+    "strategy": "flat",
+    "chapters": 1,
+    "sections": 1
+  },
+  "chunks": 10,
+  "warnings": []
+}

@@ -1,0 +1,69 @@
+{
+  "fileName": "Fortunes and dreams.txt",
+  "slug": "fortunes-and-dreams",
+  "title": "Fortunes and dreams",
+  "author": "Astra Cielo",
+  "language": "en",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": 1917,
+  "gutenberg": {
+    "title": "Fortunes and dreams",
+    "author": "Astra Cielo",
+    "language": "English",
+    "releaseDate": "May 24, 2017 [eBook #54774]",
+    "releaseYear": 2017,
+    "updatedDate": null,
+    "ebookId": "54774",
+    "credits": "Produced by Chris Curnow, Paul Marshall and the Online",
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #54774, released May 24, 2017 [eBook #54774]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "d1cced12ce5bd75f82d0e2e75ea295ab14bbaa386de11b55584d8e1846758e09",
+  "contentHash": "97a67a86db24038866215f05d808bdb3398be50ba0e30ed9f3a56fbc275ef43a",
+  "sizeBytes": 263810,
+  "cleanChars": 217318,
+  "cleaning": {
+    "pageNumberLines": 0,
+    "hyphenJoins": 0,
+    "hyphenCompounds": 0,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 0,
+    "blankRunsCollapsed": 181,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "dream_interpretation",
+      "fortune_telling",
+      "cartomancy",
+      "occult_historical"
+    ],
+    "quality": "HIGH",
+    "ragEnabled": true,
+    "excludedReason": null,
+    "tradition": "FOLKLORE",
+    "evidence": {
+      "referenceDensity": 11.73,
+      "narrativeDensity": 0.4,
+      "folkloreDensity": 0.19,
+      "dialogueRatio": 0.022,
+      "garbledTokenRatio": 0.0009,
+      "wordCount": 37779,
+      "topSignals": [
+        "dream_interpretation(10.7)",
+        "fortune_telling(6.9)",
+        "cartomancy(2.5)"
+      ]
+    }
+  },
+  "structure": {
+    "strategy": "flat",
+    "chapters": 1,
+    "sections": 68
+  },
+  "chunks": 101,
+  "warnings": []
+}

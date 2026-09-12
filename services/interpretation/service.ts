@@ -90,6 +90,7 @@ export async function interpretDream(input: InterpretDreamInput): Promise<Interp
       content: true,
       normalizedText: true,
       language: true,
+      intent: true,
       user: {
         select: { aiMemoryEnabled: true, aiPersonalizationEnabled: true, name: true },
       },
@@ -138,7 +139,13 @@ export async function interpretDream(input: InterpretDreamInput): Promise<Interp
   if (retrievalEnabled) {
     try {
       passages = await retrievePassages(
-        { text, extraction, preferredTraditions },
+        {
+          text,
+          extraction,
+          preferredTraditions,
+          // Biases the ranking toward reference categories that suit the topic.
+          topic: dream.intent ?? null,
+        },
         { topK: aiConfig.retrievalChunkCount },
       );
     } catch (error) {
@@ -277,6 +284,13 @@ export async function interpretDream(input: InterpretDreamInput): Promise<Interp
             title: passage.title,
             author: passage.author,
             tradition: passage.tradition,
+            // Provenance is copied at citation time so the reference stays
+            // readable and correctly attributed even if the source is later
+            // re-imported or edited.
+            chapter: passage.chapter,
+            section: passage.section,
+            source: passage.source,
+            language: passage.language,
           })),
         },
       },

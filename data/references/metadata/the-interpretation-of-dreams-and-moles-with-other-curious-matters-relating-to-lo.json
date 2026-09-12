@@ -1,0 +1,67 @@
+{
+  "fileName": "The interpretation of dreams and moles, with other curious matters, relating to love and courtship.txt",
+  "slug": "the-interpretation-of-dreams-and-moles-with-other-curious-matters-relating-to-lo",
+  "title": "The interpretation of dreams and moles, with other curious matters, relating to love and courtship",
+  "author": "Anonymous",
+  "language": "en",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": null,
+  "gutenberg": {
+    "title": "The interpretation of dreams and moles, with other curious matters, relating to love and courtship",
+    "author": "Anonymous",
+    "language": "English",
+    "releaseDate": "June 26, 2023 [eBook #71045]",
+    "releaseYear": 2023,
+    "updatedDate": null,
+    "ebookId": "71045",
+    "credits": "The Online Distributed Proofreading Team at https://www.pgdp.net (This file was produced from images generously made available by The Internet Archive)",
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #71045, released June 26, 2023 [eBook #71045]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "0cb8ac1b6f5c48b26fee664311a8dca1bd9bfdaf153507189c3613af468c4a71",
+  "contentHash": "8adfc2022b606f774cdd9d689c32591eb96a221648bdb3f5f5faa8d7ecffb318",
+  "sizeBytes": 48440,
+  "cleanChars": 26367,
+  "cleaning": {
+    "pageNumberLines": 0,
+    "hyphenJoins": 0,
+    "hyphenCompounds": 0,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 0,
+    "blankRunsCollapsed": 59,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "dream_interpretation",
+      "palmistry",
+      "occult_historical"
+    ],
+    "quality": "HIGH",
+    "ragEnabled": true,
+    "excludedReason": null,
+    "tradition": "FOLKLORE",
+    "evidence": {
+      "referenceDensity": 26.51,
+      "narrativeDensity": 0.42,
+      "folkloreDensity": 0,
+      "dialogueRatio": 0.002,
+      "garbledTokenRatio": 0.0006,
+      "wordCount": 4790,
+      "topSignals": [
+        "dream_interpretation(11.3)",
+        "palmistry(3.1)"
+      ]
+    }
+  },
+  "structure": {
+    "strategy": "flat",
+    "chapters": 1,
+    "sections": 6
+  },
+  "chunks": 12,
+  "warnings": []
+}

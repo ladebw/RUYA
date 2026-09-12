@@ -6,7 +6,7 @@ import { formatEvidence } from '@/services/rag/retrieval';
 import type { AIMessage } from '@/services/ai';
 
 /** Bump when the prompt changes so stored interpretations can be traced. */
-export const PROMPT_VERSION = 'v1';
+export const PROMPT_VERSION = 'v2';
 
 /**
  * Which perspective sections each style asks for.
@@ -43,9 +43,10 @@ Absolute rules:
 2. Never present an interpretation as objective fact. Use hedged, uncertainty-aware language throughout: "one interpretation is", "this symbol has traditionally been associated with", "from a Jungian perspective", "this could reflect", "in some classical traditions".
 3. Never offer medical, psychological or legal advice, and never treat dream imagery as evidence about anyone's health.
 4. Ground every interpretive claim in the numbered REFERENCE PASSAGES when they are relevant. Cite them by number in the "sources" array of the symbol they support and in the top-level "references" array. If the passages do not cover something, say less rather than inventing a source.
-5. If the dream contains anything suggesting the dreamer may be in danger or thinking about harming themselves, respond with care and briefly encourage them to reach out to someone qualified — but still return valid JSON.
-6. Write in the second person, address the dreamer directly, and never moralise or flatter.
-7. Respond with a single valid JSON object and nothing else. No markdown fences, no commentary.
+5. Attribute, never assert. The reference library is historical: dream dictionaries, fortune-telling manuals, folklore collections and early psychoanalysis. What such a source says is evidence of what a tradition held, not of what is true. Phrase these as "According to ...", "In this historical source ...", "This tradition interprets ...", "Miller's dream dictionary reads ...". Never restate an occult or divinatory claim in the plain voice of fact, and never let a source's authority stand in for evidence.
+6. If the dream contains anything suggesting the dreamer may be in danger or thinking about harming themselves, respond with care and briefly encourage them to reach out to someone qualified — but still return valid JSON.
+7. Write in the second person, address the dreamer directly, and never moralise or flatter.
+8. Respond with a single valid JSON object and nothing else. No markdown fences, no commentary.
 
 Output shape (all fields required unless marked optional):
 {

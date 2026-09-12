@@ -1,0 +1,62 @@
+{
+  "fileName": "The Heart Line A Drama of San Francisco.txt",
+  "slug": "the-heart-line-a-drama-of-san-francisco",
+  "title": "The Heart Line: A Drama of San Francisco",
+  "author": null,
+  "language": "en",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": 1907,
+  "gutenberg": {
+    "title": "The Heart Line: A Drama of San Francisco",
+    "author": null,
+    "language": "English",
+    "releaseDate": "May 17, 2015 [eBook #48984]",
+    "releaseYear": 2015,
+    "updatedDate": null,
+    "ebookId": "48984",
+    "credits": "Produced by Al Haines",
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #48984, released May 17, 2015 [eBook #48984]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "f8e8f49a1f961522c0862bd105c0ef12c0c1e5d1f8bcee313820a1ccb74cdc75",
+  "contentHash": "32526702b9f393e9c676593e369a11b4bc17823397ed556ff88019f68123230b",
+  "sizeBytes": 918690,
+  "cleanChars": 869732,
+  "cleaning": {
+    "pageNumberLines": 0,
+    "hyphenJoins": 0,
+    "hyphenCompounds": 0,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 0,
+    "blankRunsCollapsed": 163,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "literary_only"
+    ],
+    "quality": "LOW",
+    "ragEnabled": false,
+    "excludedReason": "Narrative fiction or literary prose with no reference value",
+    "tradition": "GENERAL",
+    "evidence": {
+      "referenceDensity": 0.03,
+      "narrativeDensity": 6.59,
+      "folkloreDensity": 0.02,
+      "dialogueRatio": 0.511,
+      "garbledTokenRatio": 0.0009,
+      "wordCount": 91077,
+      "topSignals": []
+    }
+  },
+  "structure": {
+    "strategy": "flat",
+    "chapters": 2,
+    "sections": 63
+  },
+  "chunks": 407,
+  "warnings": []
+}

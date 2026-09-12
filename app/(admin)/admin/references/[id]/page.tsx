@@ -11,9 +11,14 @@ import { PageHeader, Section } from '@/components/layout/page-header';
 import { TableShell, Td, Th } from '@/features/admin/components/admin-table';
 import { ReferenceActions } from '@/features/admin/components/reference-actions';
 import {
+  EMBEDDING_STATE_LABEL,
   PROCESSING_STATE_LABEL,
+  QUALITY_LABEL,
+  embeddingStateTone,
   processingStateTone,
+  qualityTone,
 } from '@/features/admin/components/reference-states';
+import { CATEGORY_LABEL, type ReferenceCategory } from '@/services/references/categories';
 import { prisma } from '@/db/client';
 import { getLocaleContext } from '@/lib/i18n/server';
 import { formatDate, formatNumber } from '@/lib/utils';
@@ -45,16 +50,48 @@ export default async function AdminReferenceDetailPage({
   if (!document) notFound();
 
   const metadataRows: Array<{ label: string; value: string }> = [
-    { label: t('interpretation.confidence'), value: document.author },
+    { label: t('admin.referenceAuthor'), value: document.author },
+    { label: t('admin.referenceLanguage'), value: document.language },
+    {
+      label: t('admin.referenceQuality'),
+      value: document.quality ? QUALITY_LABEL[document.quality] : t('common.none'),
+    },
     {
       label: t('profile.memberSince', { date: '' }).trim(),
       value: document.publicationYear === null ? t('common.none') : String(document.publicationYear),
     },
     { label: t('symbols.traditionalInterpretations'), value: document.tradition },
-    { label: t('settings.language'), value: document.language },
     { label: t('auth.agreeToTerms'), value: document.copyrightStatus },
-    { label: t('common.optional'), value: document.license ?? t('common.none') },
-    { label: t('interpretation.sources'), value: document.source ?? t('common.none') },
+    { label: t('admin.referenceLicense'), value: document.license ?? t('common.none') },
+    { label: t('admin.referenceSource'), value: document.source ?? t('common.none') },
+    { label: t('admin.referenceCorpus'), value: document.sourceFileName ?? t('common.none') },
+    { label: t('admin.referenceChecksum'), value: document.checksum ?? t('common.none') },
+    {
+      label: 'Project Gutenberg',
+      value: document.gutenbergId ? `eBook #${document.gutenbergId}` : t('common.none'),
+    },
+    { label: t('admin.referenceChunks'), value: formatNumber(document.chunkCount, locale) },
+    {
+      label: t('interpret.wordCount', { count: '' }).trim(),
+      value:
+        document.cleanCharCount === null
+          ? t('common.none')
+          : formatNumber(document.cleanCharCount, locale),
+    },
+    {
+      label: t('admin.referenceProcessing'),
+      value: PROCESSING_STATE_LABEL[document.processingState],
+    },
+    {
+      label: t('admin.referenceEmbedding'),
+      value: `${EMBEDDING_STATE_LABEL[document.embeddingState]}${
+        document.embeddingModel ? ` · ${document.embeddingModel}` : ''
+      }`,
+    },
+    {
+      label: t('admin.referenceRagEnabled'),
+      value: document.enabled ? t('common.yes') : t('common.no'),
+    },
     { label: t('profile.title'), value: document.uploadedBy?.email ?? t('common.none') },
     { label: t('profile.memberSince', { date: formatDate(document.createdAt, locale) }), value: '' },
     {
@@ -86,12 +123,48 @@ export default async function AdminReferenceDetailPage({
             <Badge variant={processingStateTone(document.processingState)} size="md">
               {PROCESSING_STATE_LABEL[document.processingState]}
             </Badge>
-            <Badge variant={document.enabled ? 'success' : 'default'} size="md">
-              {document.enabled ? t('settings.account') : t('settings.maintenance')}
+            <Badge variant={embeddingStateTone(document.embeddingState)} size="md">
+              {EMBEDDING_STATE_LABEL[document.embeddingState]}
+            </Badge>
+            {document.quality ? (
+              <Badge variant={qualityTone(document.quality) === 'success' ? 'success' : 'outline'} size="md">
+                {QUALITY_LABEL[document.quality]}
+              </Badge>
+            ) : null}
+            <Badge variant={document.enabled ? 'success' : 'warning'} size="md">
+              {document.enabled ? t('admin.referenceRagEnabled') : t('admin.referenceExcludedFromRag')}
             </Badge>
           </div>
         }
       />
+
+      {document.categories.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {document.categories.map((category) => (
+            <Badge
+              key={category}
+              variant={category === 'literary_only' ? 'warning' : 'accent'}
+              size="md"
+            >
+              {CATEGORY_LABEL[category as ReferenceCategory] ?? category}
+            </Badge>
+          ))}
+        </div>
+      ) : null}
+
+      {!document.enabled && document.excludedReason ? (
+        <Card variant="default" padding="md" className="border-warning/30 bg-warning-soft">
+          <p className="text-small text-warning">
+            {t('admin.referenceExcludedFromRag')} — {document.excludedReason}
+          </p>
+        </Card>
+      ) : null}
+
+      {document.embeddingState === 'PENDING' && document.chunkCount > 0 ? (
+        <Card variant="default" padding="md" className="border-warning/30 bg-warning-soft">
+          <p className="text-small text-warning">{t('admin.referenceVectorPending')}</p>
+        </Card>
+      ) : null}
 
       {document.processingError ? (
         <Card variant="default" padding="md" className="border-danger/35 bg-danger-soft">

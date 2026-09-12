@@ -1,0 +1,64 @@
+{
+  "fileName": "Den tillförlitligaste Drömboken Med öfwer 100 roliga figurer.txt",
+  "slug": "den-tillforlitligaste-dromboken-med-ofwer-100-roliga-figurer",
+  "title": "Den tillförlitligaste Drömboken: Med öfwer 100 roliga figurer",
+  "author": null,
+  "language": "sv",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": null,
+  "gutenberg": {
+    "title": "Den tillförlitligaste Drömboken: Med öfwer 100 roliga figurer",
+    "author": null,
+    "language": "Swedish",
+    "releaseDate": "November 13, 2015 [eBook #50450]",
+    "releaseYear": 2015,
+    "updatedDate": null,
+    "ebookId": "50450",
+    "credits": "Produced by Gun-Britt Carlsson, Eva Eriksson, Jens Sadowski,",
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #50450, released November 13, 2015 [eBook #50450]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "d6a5759550c2d8670f759774666898299d34826b2492df2c6c0881db6ef48cec",
+  "contentHash": "4516f534c7f21b52b74646b50f1405e45396e11ae8087fd80460e4b9b493206c",
+  "sizeBytes": 120563,
+  "cleanChars": 91979,
+  "cleaning": {
+    "pageNumberLines": 0,
+    "hyphenJoins": 0,
+    "hyphenCompounds": 0,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 0,
+    "blankRunsCollapsed": 125,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "dream_interpretation"
+    ],
+    "quality": "HIGH",
+    "ragEnabled": true,
+    "excludedReason": null,
+    "tradition": "GENERAL",
+    "evidence": {
+      "referenceDensity": 7.07,
+      "narrativeDensity": 0,
+      "folkloreDensity": 0,
+      "dialogueRatio": 0.005,
+      "garbledTokenRatio": 0.0051,
+      "wordCount": 13871,
+      "topSignals": [
+        "dream_interpretation(7.6)"
+      ]
+    }
+  },
+  "structure": {
+    "strategy": "flat",
+    "chapters": 1,
+    "sections": 1
+  },
+  "chunks": 41,
+  "warnings": []
+}

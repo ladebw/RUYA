@@ -1,0 +1,64 @@
+{
+  "fileName": "The Junior Classics, Volume 5 Stories that never grow old.txt",
+  "slug": "the-junior-classics-volume-5-stories-that-never-grow-old",
+  "title": "The Junior Classics, Volume 5: Stories that never grow old",
+  "author": null,
+  "language": "en",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": null,
+  "gutenberg": {
+    "title": "The Junior Classics, Volume 5: Stories that never grow old",
+    "author": null,
+    "language": "English",
+    "releaseDate": "August 1, 2004 [eBook #6328]",
+    "releaseYear": 2004,
+    "updatedDate": null,
+    "ebookId": "6328",
+    "credits": "Produced by Ralph Zimmerman, Charles Franks and the Online Distributed Proofreading Team",
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #6328, released August 1, 2004 [eBook #6328]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "ad37a6de05cb3911a115beda86fad185aa6c3099112fd2e3c1b2fdb83f422876",
+  "contentHash": "916be5ed700b8f6aad28ebe4a63998876afebd1d7241bf55098218849d6dd5b3",
+  "sizeBytes": 786387,
+  "cleanChars": 750958,
+  "cleaning": {
+    "pageNumberLines": 0,
+    "hyphenJoins": 29,
+    "hyphenCompounds": 9,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 0,
+    "blankRunsCollapsed": 203,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "literary_only"
+    ],
+    "quality": "LOW",
+    "ragEnabled": false,
+    "excludedReason": "Narrative fiction or literary prose with no reference value",
+    "tradition": "GENERAL",
+    "evidence": {
+      "referenceDensity": 0.02,
+      "narrativeDensity": 6.16,
+      "folkloreDensity": 0.25,
+      "dialogueRatio": 0.154,
+      "garbledTokenRatio": 0.0009,
+      "wordCount": 91697,
+      "topSignals": [
+        "mythology(6.0)"
+      ]
+    }
+  },
+  "structure": {
+    "strategy": "flat",
+    "chapters": 2,
+    "sections": 64
+  },
+  "chunks": 378,
+  "warnings": []
+}

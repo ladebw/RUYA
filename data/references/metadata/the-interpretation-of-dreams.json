@@ -1,0 +1,68 @@
+{
+  "fileName": "The Interpretation of Dreams.txt",
+  "slug": "the-interpretation-of-dreams",
+  "title": "The Interpretation of Dreams",
+  "author": "Sigmund Freud",
+  "language": "en",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": 1855,
+  "gutenberg": {
+    "title": "The Interpretation of Dreams",
+    "author": "Sigmund Freud",
+    "language": "English",
+    "releaseDate": "August 12, 2021 [eBook #66048]",
+    "releaseYear": 2021,
+    "updatedDate": null,
+    "ebookId": "66048",
+    "credits": "Richard Tonsing and the Online Distributed Proofreading Team at https://www.pgdp.net (This file was produced from images generously made available by The Internet Archive)",
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #66048, released August 12, 2021 [eBook #66048]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "c706d7d05bdaa4559103e3f0759dc19529f9d861ca5f19b2fb6bb22cfb513546",
+  "contentHash": "e6682277cb3de1cb7d8d25010aeeebed402ce41744e2436ef8f296acec5ece77",
+  "sizeBytes": 1273333,
+  "cleanChars": 1214669,
+  "cleaning": {
+    "pageNumberLines": 0,
+    "hyphenJoins": 0,
+    "hyphenCompounds": 0,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 0,
+    "blankRunsCollapsed": 119,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "dream_interpretation",
+      "psychology",
+      "dreams_psychology"
+    ],
+    "quality": "MEDIUM",
+    "ragEnabled": true,
+    "excludedReason": null,
+    "tradition": "FREUDIAN",
+    "evidence": {
+      "referenceDensity": 0.65,
+      "narrativeDensity": 0.55,
+      "folkloreDensity": 0.12,
+      "dialogueRatio": 0.125,
+      "garbledTokenRatio": 0.0007,
+      "wordCount": 84162,
+      "topSignals": [
+        "dream_interpretation(6.7)",
+        "psychology(3.2)",
+        "dreams_psychology(2.8)"
+      ]
+    }
+  },
+  "structure": {
+    "strategy": "flat",
+    "chapters": 1,
+    "sections": 33
+  },
+  "chunks": 641,
+  "warnings": []
+}

@@ -66,6 +66,32 @@ enum ProcessingState {
   EMBEDDING
   READY
   FAILED
+
+  // Corpus import stages. `INDEXED` means the chunks are stored and searchable
+  // by keyword and symbol; `EMBEDDING_PENDING` means the same but with vectors
+  // still outstanding. Both are retrievable — see services/rag/retrieval.ts.
+  DISCOVERED
+  CLEANING
+  CLASSIFIED
+  CHUNKED
+  INDEXED
+  EMBEDDING_PENDING
+}
+
+/// Assessed reference value, not writing quality. Drives RAG inclusion.
+enum SourceQuality {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+/// Vector state, kept separate from `ProcessingState` so a document can be
+/// fully chunked and searchable while its embeddings are still outstanding.
+/// RUYA never writes placeholder vectors to fake this.
+enum EmbeddingState {
+  PENDING
+  COMPLETE
+  FAILED
 }
 
 enum CopyrightStatus {
@@ -641,15 +667,31 @@ model ReferenceDocument {
   source         String?
   description    String
 
+  /// RUYA categories assigned by the classifier. A document may hold several;
+  /// `literary_only` marks fiction kept in the library but out of retrieval.
+  categories String[] @default([])
+  quality    SourceQuality?
+  /// Why a document was excluded from the retrieval index, when it was.
+  excludedReason String?
+
+  /// The existing `enabled` column is the RAG switch: retrieval filters on it.
+  /// Kept as the single source of truth rather than adding a parallel flag.
   enabled         Boolean         @default(true)
-  processingState ProcessingState @default(UPLOADED)
+  processingState ProcessingState @default(DISCOVERED)
   processingError String?
 
   chunkCount Int @default(0)
+  cleanCharCount Int?
+  /// SHA-256 of the source file, used for duplicate detection.
   checksum   String?
+  gutenbergId String?
   filePath   String?
+  sourceFileName String?
   mimeType   String?
   sizeBytes  Int?
+
+  embeddingState EmbeddingState @default(PENDING)
+  embeddingModel String?
 
   uploadedById String?
   processedAt  DateTime?
@@ -664,6 +706,9 @@ model ReferenceDocument {
   @@index([enabled, processingState])
   @@index([tradition])
   @@index([language])
+  @@index([quality])
+  @@index([gutenbergId])
+  @@index([categories], type: Gin)
 }
 
 model ReferenceChunk {
@@ -677,6 +722,12 @@ model ReferenceChunk {
 
   content    String
   tokenCount Int    @default(0)
+
+  /// Denormalised from the document so a chunk is self-describing in a citation
+  /// and survives a document edit. The full attribution snapshot also lives in
+  /// `metadata`.
+  language   String?
+  categories String[] @default([])
 
   /// Embedding of `content`. Cosine similarity is computed in the retrieval
   /// service; replacing this with pgvector is a drop-in upgrade.
@@ -699,6 +750,8 @@ model ReferenceChunk {
   @@index([documentId, ordinal])
   @@index([symbolSlugs], type: Gin)
   @@index([keywords], type: Gin)
+  @@index([categories], type: Gin)
+  @@index([language])
 }
 
 model ReferenceCitation {
@@ -714,6 +767,10 @@ model ReferenceCitation {
   title     String
   author    String
   tradition Tradition
+  chapter   String?
+  section   String?
+  source    String?
+  language  String?
 
   createdAt DateTime @default(now())
 

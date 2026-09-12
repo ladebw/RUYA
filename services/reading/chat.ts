@@ -30,6 +30,10 @@ export interface ChatCitation {
   author: string;
   tradition: Tradition;
   excerpt: string;
+  /** Where in the source the passage was found, for full attribution. */
+  chapter?: string | null;
+  section?: string | null;
+  source?: string | null;
 }
 
 export interface FollowUpResult {
@@ -163,7 +167,12 @@ export async function askFollowUp(input: AskFollowUpInput): Promise<FollowUpResu
   let passages: RetrievedPassage[] = [];
   try {
     passages = await retrievePassages(
-      { text: `${readingText}\n\n${question}`, extraction, preferredTraditions },
+      {
+        text: `${readingText}\n\n${question}`,
+        extraction,
+        preferredTraditions,
+        topic: intent.topic,
+      },
       { topK: 5 },
     );
   } catch {
@@ -175,6 +184,9 @@ export async function askFollowUp(input: AskFollowUpInput): Promise<FollowUpResu
     author: passage.author,
     tradition: passage.tradition,
     excerpt: passage.content.slice(0, 320),
+    chapter: passage.chapter,
+    section: passage.section,
+    source: passage.source,
   }));
 
   // --- generate ------------------------------------------------------------

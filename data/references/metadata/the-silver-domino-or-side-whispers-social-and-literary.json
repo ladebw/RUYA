@@ -1,0 +1,62 @@
+{
+  "fileName": "The Silver Domino; Or, Side Whispers, Social and Literary.txt",
+  "slug": "the-silver-domino-or-side-whispers-social-and-literary",
+  "title": "The Silver Domino; Or, Side Whispers, Social and Literary",
+  "author": "Marie Corelli",
+  "language": "en",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": null,
+  "gutenberg": {
+    "title": "The Silver Domino; Or, Side Whispers, Social and Literary",
+    "author": "Marie Corelli",
+    "language": "English",
+    "releaseDate": "October 12, 2020 [eBook #63446]",
+    "releaseYear": 2020,
+    "updatedDate": null,
+    "ebookId": "63446",
+    "credits": "E-text prepared by Tim Lindell, Martin Pettit, and the Online Distributed Proofreading Team (http://www.pgdp.net) from page images digitized by the Google Books Library Project (https://books.google.com) and generously made available by HathiTrust Digital Library (https://www.hathitrust.org/)",
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #63446, released October 12, 2020 [eBook #63446]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "86b9e2537b8169bf681af2fc2444c61d6e1c66834c4e58084c3024eebf01822f",
+  "contentHash": "f0e2a3fdfa515a03ee94554890ccde0605e3a822c049c81a097b230b0f1bd3ca",
+  "sizeBytes": 348059,
+  "cleanChars": 318184,
+  "cleaning": {
+    "pageNumberLines": 0,
+    "hyphenJoins": 0,
+    "hyphenCompounds": 0,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 0,
+    "blankRunsCollapsed": 129,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "literary_only"
+    ],
+    "quality": "LOW",
+    "ragEnabled": false,
+    "excludedReason": "Narrative fiction or literary prose with no reference value",
+    "tradition": "GENERAL",
+    "evidence": {
+      "referenceDensity": 0.02,
+      "narrativeDensity": 1.31,
+      "folkloreDensity": 0.3,
+      "dialogueRatio": 0.237,
+      "garbledTokenRatio": 0.0009,
+      "wordCount": 56693,
+      "topSignals": []
+    }
+  },
+  "structure": {
+    "strategy": "flat",
+    "chapters": 1,
+    "sections": 33
+  },
+  "chunks": 152,
+  "warnings": []
+}

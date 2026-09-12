@@ -3,7 +3,7 @@ import type { ProcessingState, Tradition } from '@prisma/client';
 import { prisma } from '@/db/client';
 import { embedTexts } from '@/services/ai';
 import { chunkText, type TextChunk } from '@/services/rag/chunking';
-import { getTaxonomyIndex, buildTermPattern } from '@/services/symbols/taxonomy';
+import { getTaxonomyIndex, buildTermPattern, sortedTermsByLength } from '@/services/symbols/taxonomy';
 
 export interface IngestResult {
   documentId: string;
@@ -21,19 +21,49 @@ interface IngestOptions {
 }
 
 /**
+ * Compiled symbol patterns, built once per process.
+ *
+ * The naive version compiles every term's regex for every chunk. That is fine
+ * for the handful of chunks the seed writes, but a corpus import writes
+ * thousands, and recompiling ~400 regexes per chunk dominates the run. The
+ * patterns are global, so `lastIndex` is reset before each test.
+ */
+let cachedSymbolPatterns: Array<{ slug: string; pattern: RegExp }> | null = null;
+
+function getSymbolPatterns(): Array<{ slug: string; pattern: RegExp }> {
+  if (cachedSymbolPatterns) return cachedSymbolPatterns;
+
+  const index = getTaxonomyIndex();
+  const patterns: Array<{ slug: string; pattern: RegExp }> = [];
+  // Length-descending so a longer term claims the slug before a shorter one.
+  for (const term of sortedTermsByLength(index)) {
+    if (term.length < 3) continue;
+    const slug = index.termToSlug.get(term);
+    if (!slug) continue;
+    patterns.push({ slug, pattern: buildTermPattern(term) });
+  }
+
+  cachedSymbolPatterns = patterns;
+  return patterns;
+}
+
+/** Drop the compiled cache. Used by tests that rebuild the taxonomy. */
+export function resetSymbolPatternCache(): void {
+  cachedSymbolPatterns = null;
+}
+
+/**
  * Tag each chunk with the symbols it discusses.
  *
  * This is what makes candidate generation cheap: retrieval can ask the database
  * for chunks that mention the dream's symbols instead of scanning the library.
  */
 export function tagChunkSymbols(content: string): string[] {
-  const index = getTaxonomyIndex();
   const lower = content.toLowerCase();
   const slugs = new Set<string>();
 
-  for (const [term, slug] of index.termToSlug) {
-    if (term.length < 3) continue;
-    const pattern = buildTermPattern(term);
+  for (const { slug, pattern } of getSymbolPatterns()) {
+    pattern.lastIndex = 0;
     if (pattern.test(lower)) slugs.add(slug);
   }
 

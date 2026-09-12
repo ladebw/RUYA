@@ -128,12 +128,16 @@ export function synthesizeInterpretation(input: HeuristicInput): InterpretationO
 
   const reflectionQuestions = buildReflectionQuestions(input);
 
-  const references = passages.slice(0, 6).map((passage, index) => ({
-    index: index + 1,
-    note: passage.matchedSymbols.length
+  const references = passages.slice(0, 6).map((passage, index) => {
+    const location = [passage.chapter, passage.section].filter(Boolean).join(' · ');
+    const where = [passage.title, location].filter(Boolean).join(', ');
+    const what = passage.matchedSymbols.length
       ? `Relevant to ${joinWithAnd(passage.matchedSymbols.slice(0, 3))}`
-      : 'Background on this tradition',
-  }));
+      : 'Background on this tradition';
+    // The source is named in the note so even the deterministic path leaves a
+    // traceable attribution rather than an unattributed claim.
+    return { index: index + 1, note: `${what} — ${where} (${passage.author})` };
+  });
 
   return {
     title,

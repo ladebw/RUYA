@@ -125,3 +125,26 @@ export function lexicalOverlap(a: string, b: string): number {
   const union = left.size + right.size - intersection;
   return union === 0 ? 0 : intersection / union;
 }
+
+/**
+ * Fraction of the query's terms that occur anywhere in the passage.
+ *
+ * Jaccard overlap is the wrong measure for matching a short query against a
+ * retrieval-sized passage. A 700-token chunk holds several hundred distinct
+ * terms, so a passage that answers the question directly still scores a few
+ * thousandths — which made long reference chunks effectively unrankable against
+ * short summaries. Coverage asks the question retrieval actually cares about:
+ * how much of what was asked appears here.
+ */
+export function queryCoverage(query: string, passage: string): number {
+  const queryTokens = new Set(tokenize(query));
+  if (queryTokens.size === 0) return 0;
+
+  const passageTokens = new Set(tokenize(passage));
+  let hits = 0;
+  for (const token of queryTokens) {
+    if (passageTokens.has(token)) hits += 1;
+  }
+
+  return hits / queryTokens.size;
+}

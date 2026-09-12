@@ -1,0 +1,71 @@
+{
+  "fileName": "How to tell fortunes.txt",
+  "slug": "how-to-tell-fortunes",
+  "title": "How to tell fortunes",
+  "author": "Aaron A. Warford",
+  "language": "en",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": 1633,
+  "gutenberg": {
+    "title": "How to tell fortunes",
+    "author": "Aaron A. Warford",
+    "language": "English",
+    "releaseDate": "August 7, 2016 [eBook #52741]",
+    "releaseYear": 2016,
+    "updatedDate": null,
+    "ebookId": "52741",
+    "credits": "Produced by Craig Kirkwood, Demian Katz and the Online",
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #52741, released August 7, 2016 [eBook #52741]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "73eaaa65825fcfc47120ab7ef846a32c73023df2aee02dbc40e2f623788e5c40",
+  "contentHash": "36d547cf525facf49d6133d85435d66429ce7206ea1e91d1d5ea1d030c771126",
+  "sizeBytes": 183769,
+  "cleanChars": 155448,
+  "cleaning": {
+    "pageNumberLines": 0,
+    "hyphenJoins": 0,
+    "hyphenCompounds": 0,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 0,
+    "blankRunsCollapsed": 80,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "fortune_telling",
+      "cartomancy",
+      "omens",
+      "signs_synchronicity",
+      "occult_historical"
+    ],
+    "quality": "HIGH",
+    "ragEnabled": true,
+    "excludedReason": null,
+    "tradition": "FOLKLORE",
+    "evidence": {
+      "referenceDensity": 3.29,
+      "narrativeDensity": 0.37,
+      "folkloreDensity": 0.37,
+      "dialogueRatio": 0.145,
+      "garbledTokenRatio": 0.0008,
+      "wordCount": 24029,
+      "topSignals": [
+        "fortune_telling(6.6)",
+        "cartomancy(4.3)",
+        "omens(1.6)",
+        "signs_synchronicity(0.5)"
+      ]
+    }
+  },
+  "structure": {
+    "strategy": "flat",
+    "chapters": 1,
+    "sections": 8
+  },
+  "chunks": 73,
+  "warnings": []
+}

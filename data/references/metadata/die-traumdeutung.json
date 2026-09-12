@@ -1,0 +1,68 @@
+{
+  "fileName": "Die Traumdeutung.txt",
+  "slug": "die-traumdeutung",
+  "title": "Die Traumdeutung",
+  "author": "Sigmund Freud",
+  "language": "de",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": null,
+  "gutenberg": {
+    "title": "Die Traumdeutung",
+    "author": "Sigmund Freud",
+    "language": "German",
+    "releaseDate": "September 12, 2012 [eBook #40739]",
+    "releaseYear": 2012,
+    "updatedDate": null,
+    "ebookId": "40739",
+    "credits": "Produced by Jana Srna, Norbert H. Langkau and the Online",
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #40739, released September 12, 2012 [eBook #40739]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "681ff460a3be1273f95f78c5de05f8e8d9474e95d3c6eb26a43ec698166061b9",
+  "contentHash": "fdae812e7172b59d6379ce924874953d1f07c28f841d25647fefe91f72af17b1",
+  "sizeBytes": 1541000,
+  "cleanChars": 1457005,
+  "cleaning": {
+    "pageNumberLines": 0,
+    "hyphenJoins": 6,
+    "hyphenCompounds": 0,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 0,
+    "blankRunsCollapsed": 102,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "dream_interpretation",
+      "dreams_psychology",
+      "psychology"
+    ],
+    "quality": "MEDIUM",
+    "ragEnabled": true,
+    "excludedReason": null,
+    "tradition": "FREUDIAN",
+    "evidence": {
+      "referenceDensity": 1.27,
+      "narrativeDensity": 0.01,
+      "folkloreDensity": 0.03,
+      "dialogueRatio": 0,
+      "garbledTokenRatio": 0.0119,
+      "wordCount": 73226,
+      "topSignals": [
+        "dream_interpretation(8.5)",
+        "dreams_psychology(7.3)",
+        "psychology(2.1)"
+      ]
+    }
+  },
+  "structure": {
+    "strategy": "flat",
+    "chapters": 1,
+    "sections": 9
+  },
+  "chunks": 752,
+  "warnings": []
+}

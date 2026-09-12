@@ -31,6 +31,7 @@ intuition module reports prediction statistics exactly as recorded.
 - [Testing](#testing)
 - [AI providers](#ai-providers)
 - [Reference ingestion (RAG)](#reference-ingestion-rag)
+- [Corpus import](#corpus-import)
 - [Themes](#themes)
 - [Home exploration artwork](#home-exploration-artwork)
 - [Internationalisation and RTL](#internationalisation-and-rtl)
@@ -413,13 +414,75 @@ Pipeline (`services/rag/`):
 3. **Build retrieval queries** from symbols, themes and emotions
 4. **Generate candidates** with a bounded SQL query keyed on `symbolSlugs` and
    `keywords` (both GIN-indexed)
-5. **Rank** by `0.5 × vector + 0.27 × lexical + 0.23 × symbol overlap`, plus a
-   small bias toward the traditions the chosen style favours
+5. **Rank** by a blend of vector similarity, lexical overlap and symbol
+   agreement, plus three small biases (see *Ranking* below)
 6. **Enforce diversity** — at most two passages per document
 7. **Send only the surviving evidence** to the model, numbered
 8. **Generate** the structured interpretation
-9. **Attach citations** (`ReferenceCitation`) with title, author and tradition
+9. **Attach citations** (`ReferenceCitation`) with title, author, tradition,
+   chapter, section and source
 10. **Store** the interpretation
+
+### Ranking
+
+The base weights are `0.5 × vector + 0.27 × lexical + 0.23 × symbol overlap`,
+with a `+0.08` tradition bias from the chosen style and a `+0.06` bias toward
+categories that suit the detected topic. Three details matter more than the
+weights themselves:
+
+- **Candidate generation fetches symbol matches first**, then tops up with
+  keyword matches. A dream's terms include ordinary words ("dream", "water"), so
+  a keyword-only query can select thousands of chunks; truncating that by
+  insertion order used to drop the passages that actually answered the question.
+- **A chunk with no vector is ranked on the signals it has**, with the vector
+  weight redistributed to lexical and symbol. Without this, a freshly imported
+  book would always lose to an older document that happened to be embedded,
+  which would look like a relevance judgement but would only be an artefact of
+  import order.
+- **Lexical scoring is query *coverage*, not Jaccard overlap.** A retrieval-sized
+  passage holds several hundred distinct terms, so a passage that answers the
+  question exactly scores a few thousandths under Jaccard. Coverage asks how
+  much of what was asked appears in the passage.
+
+A chunk whose own chapter or section names one of the dream's symbols gets a
+`+0.12` boost: symbol overlap saturates at one mention, so without this a novel
+that happens to mention a wedding would rank level with a dictionary entry *about*
+weddings.
+
+### Corpus import
+
+Bulk reference material is ingested by a dedicated pipeline
+(`services/references/`) rather than pasted into the admin form:
+
+```
+npm run references:import -- "C:\path\to\folder-of-txt"
+npm run references:import -- --dry-run          # analyse, write nothing
+npm run references:reindex                      # compute missing embeddings
+npm run references:verify                       # sample retrieval checks
+```
+
+`references:import` discovers `.txt` files, strips Project Gutenberg wrapper and
+transcriber apparatus, cleans the text, detects language, classifies the
+document, deduplicates, chunks it along the book's own chapter and section
+structure, stores the chunks and reports. Every stage is deterministic: the same
+input produces the same output.
+
+- **Nothing is invented.** Metadata comes from the file's own header or stays
+  null. A publication year is only recorded when the book states one; the
+  Gutenberg *release* date is never used as one.
+- **Nothing is faked.** With no embedding provider configured, chunks are stored
+  with their vector state marked `PENDING`. Placeholder vectors would produce
+  confident-looking similarity scores computed from nothing.
+- **Sources stay in their own language.** Nothing is translated at ingest time.
+
+Generated artifacts live in `data/references/`: `raw-manifest.json`,
+`metadata/<slug>.json`, `cleaned/<slug>.txt` and `reports/validation-report.md`.
+The cleaned text is gitignored because it is derivable from sources that already
+exist; the manifest, metadata and reports are committed.
+
+The first batch (16 Project Gutenberg books, ~7.5 M characters) produced 3,679
+chunks averaging ~600 tokens across three languages. Three files were classified
+`literary_only` and are held in the library but excluded from retrieval.
 
 ### Licensing
 
@@ -428,10 +491,16 @@ Pipeline (`services/rag/`):
 `PUBLIC_DOMAIN`, `LICENSED`, `CREATIVE_COMMONS`, `ORIGINAL_SUMMARY` and
 `CURATED_EXCERPT`, and `/admin/references` states which may be ingested.
 
-To add real material: create a document in `/admin/references`, paste or upload
-the text, and press process. Processing states are visible and honest:
-`Uploaded → Parsing → Chunking → Embedding → Ready` (or `Failed`, with the error
-shown and a re-index button).
+To add a single document: create it in `/admin/references`, paste or upload the
+text, and press process. Processing states are visible and honest:
+`Discovered → Cleaning → Classified → Chunked → Indexed → Awaiting embeddings →
+Ready` (or `Failed`, with the error shown and a re-index button). Embedding state
+is tracked separately from processing state, because a document can be fully
+chunked and searchable while its vectors are still outstanding.
+
+**`ragEnabled` is the existing `enabled` column.** It already gated retrieval —
+`retrievePassages` filters on it — so it is kept as the single source of truth
+rather than adding a second flag that could disagree with it.
 
 ---
 

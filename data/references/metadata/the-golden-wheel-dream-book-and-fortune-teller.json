@@ -1,0 +1,71 @@
+{
+  "fileName": "The Golden Wheel Dream-book and Fortune-teller.txt",
+  "slug": "the-golden-wheel-dream-book-and-fortune-teller",
+  "title": "The Golden Wheel Dream-book and Fortune-teller",
+  "author": "Felix Fontaine",
+  "language": "en",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": null,
+  "gutenberg": {
+    "title": "The Golden Wheel Dream-book and Fortune-teller",
+    "author": "Felix Fontaine",
+    "language": "English",
+    "releaseDate": "August 3, 2019 [eBook #60045]",
+    "releaseYear": 2019,
+    "updatedDate": null,
+    "ebookId": "60045",
+    "credits": "Produced by Chris Curnow, Les Galloway and the Online",
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #60045, released August 3, 2019 [eBook #60045]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "b09f5021dcac6c11236aec2ff5ca3b1b0a2d35a16c1755b8e2da404d80062ea4",
+  "contentHash": "cda65bf6abcd21ae57bcc363df440df23d035be01f666bea4a14ed731fcef6b2",
+  "sizeBytes": 600619,
+  "cleanChars": 547853,
+  "cleaning": {
+    "pageNumberLines": 0,
+    "hyphenJoins": 0,
+    "hyphenCompounds": 0,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 0,
+    "blankRunsCollapsed": 441,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "dream_interpretation",
+      "fortune_telling",
+      "omens",
+      "signs_synchronicity",
+      "occult_historical"
+    ],
+    "quality": "HIGH",
+    "ragEnabled": true,
+    "excludedReason": null,
+    "tradition": "FOLKLORE",
+    "evidence": {
+      "referenceDensity": 16.04,
+      "narrativeDensity": 0.14,
+      "folkloreDensity": 0.06,
+      "dialogueRatio": 0.011,
+      "garbledTokenRatio": 0.001,
+      "wordCount": 86545,
+      "topSignals": [
+        "dream_interpretation(12.0)",
+        "fortune_telling(6.9)",
+        "omens(2.0)",
+        "signs_synchronicity(1.2)"
+      ]
+    }
+  },
+  "structure": {
+    "strategy": "chapters-and-sections",
+    "chapters": 9,
+    "sections": 51
+  },
+  "chunks": 255,
+  "warnings": []
+}

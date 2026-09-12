@@ -126,6 +126,9 @@ async function seedSymbols(): Promise<Map<string, string>> {
  */
 async function seedReferences(): Promise<void> {
   const { ingestDocument } = await import('../services/rag/ingest');
+  const { detectStructure, chunkStructuredDocument } = await import(
+    '../services/references/structure'
+  );
 
   for (const document of SEED_REFERENCE_DOCUMENTS) {
     const existing = await prisma.referenceDocument.findFirst({
@@ -146,6 +149,8 @@ async function seedReferences(): Promise<void> {
           license: document.license,
           source: document.source,
           description: document.description,
+          categories: ['dream_interpretation', 'symbolism'],
+          quality: 'MEDIUM',
           enabled: true,
           processingState: 'UPLOADED',
         },
@@ -167,7 +172,15 @@ async function seedReferences(): Promise<void> {
         )
         .join('\n\n');
 
-      const result = await ingestDocument(record.id, { text });
+      /*
+       * Chunked through the same structure-aware path as the imported corpus,
+       * rather than the flat splitter. These summaries carry real chapter and
+       * section labels, and routing them through the splitter used to bury
+       * those labels inside the passage text — so a citation from RUYA's own
+       * library could not say where it came from.
+       */
+      const chunks = chunkStructuredDocument(detectStructure(text));
+      const result = await ingestDocument(record.id, { text, chunks });
       log(`reference "${document.title}": ${result.state} (${result.chunkCount} chunks)`);
     }
   }

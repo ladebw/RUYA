@@ -47,3 +47,9 @@ yarn-error.log*
 
 # local database cluster used for development
 /.pgdata/
+
+# Reference corpus import output.
+# The manifest, per-document metadata and validation reports are committed —
+# they are small and they record provenance. The cleaned text is derived from
+# sources that already live in the corpus folder, so it is not duplicated here.
+/data/references/cleaned/

@@ -1,0 +1,69 @@
+{
+  "fileName": "Ten Thousand Dreams Interpreted; Or, What's in a Dream.txt",
+  "slug": "ten-thousand-dreams-interpreted-or-what-s-in-a-dream",
+  "title": "Ten Thousand Dreams Interpreted; Or, What's in a Dream",
+  "author": "Gustavus Hindman Miller",
+  "language": "en",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": null,
+  "gutenberg": {
+    "title": "Ten Thousand Dreams Interpreted; Or, What's in a Dream",
+    "author": "Gustavus Hindman Miller",
+    "language": "English",
+    "releaseDate": "May 1, 1997 [eBook #926]",
+    "releaseYear": 1997,
+    "updatedDate": null,
+    "ebookId": "926",
+    "credits": null,
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #926, released May 1, 1997 [eBook #926]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "c74aca5f70d2122ca424a27a76c500b72c2bb9ccbf13da724050aef2aa0195a0",
+  "contentHash": "6c58d9d197283dc42974cae209bf3bb4b77b02228fd5be733229ac9439ab7d2d",
+  "sizeBytes": 943856,
+  "cleanChars": 889040,
+  "cleaning": {
+    "pageNumberLines": 0,
+    "hyphenJoins": 0,
+    "hyphenCompounds": 0,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 0,
+    "blankRunsCollapsed": 346,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "dream_interpretation",
+      "fortune_telling",
+      "omens",
+      "occult_historical"
+    ],
+    "quality": "HIGH",
+    "ragEnabled": true,
+    "excludedReason": null,
+    "tradition": "FOLKLORE",
+    "evidence": {
+      "referenceDensity": 34,
+      "narrativeDensity": 0.25,
+      "folkloreDensity": 0.09,
+      "dialogueRatio": 0,
+      "garbledTokenRatio": 0.0008,
+      "wordCount": 80174,
+      "topSignals": [
+        "dream_interpretation(12.0)",
+        "fortune_telling(0.9)",
+        "omens(0.8)"
+      ]
+    }
+  },
+  "structure": {
+    "strategy": "dictionary-entries",
+    "chapters": 48,
+    "sections": 281
+  },
+  "chunks": 413,
+  "warnings": []
+}

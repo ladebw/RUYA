@@ -1,0 +1,68 @@
+{
+  "fileName": "Delusion and Dream  an Interpretation in the Light of Psychoanalysis of Gradiva.txt",
+  "slug": "delusion-and-dream-an-interpretation-in-the-light-of-psychoanalysis-of-gradiva",
+  "title": "Delusion and Dream : an Interpretation in the Light of Psychoanalysis of Gradiva",
+  "author": "Sigmund Freud",
+  "language": "en",
+  "languageMethod": "declared",
+  "languageConfidence": 1,
+  "publicationYear": null,
+  "gutenberg": {
+    "title": "Delusion and Dream : an Interpretation in the Light of Psychoanalysis of Gradiva",
+    "author": "Sigmund Freud",
+    "language": "English",
+    "releaseDate": "February 15, 2014 [eBook #44917]",
+    "releaseYear": 2014,
+    "updatedDate": null,
+    "ebookId": "44917",
+    "credits": "Produced by Sean (scribe_for_hire@yahoo.com), based on",
+    "isGutenberg": true
+  },
+  "source": "Project Gutenberg eBook #44917, released February 15, 2014 [eBook #44917]",
+  "license": "Project Gutenberg License (public domain in the United States)",
+  "checksum": "0076d2ec7b6f1a023626d434bfadd2e3b27a23ad56934103edb1555293eb16f0",
+  "contentHash": "e6ccfea8adcc625bf29747762f26da507458eec561f502f137ff52e083b12b0e",
+  "sizeBytes": 348092,
+  "cleanChars": 318691,
+  "cleaning": {
+    "pageNumberLines": 0,
+    "hyphenJoins": 0,
+    "hyphenCompounds": 0,
+    "repeatedHeaderLines": 0,
+    "repeatedHeaderSamples": [],
+    "spacedOutLetterLines": 0,
+    "blankRunsCollapsed": 46,
+    "controlCharsRemoved": 0
+  },
+  "classification": {
+    "categories": [
+      "dreams_psychology",
+      "psychology",
+      "dream_interpretation"
+    ],
+    "quality": "MEDIUM",
+    "ragEnabled": true,
+    "excludedReason": null,
+    "tradition": "FREUDIAN",
+    "evidence": {
+      "referenceDensity": 0.43,
+      "narrativeDensity": 1.31,
+      "folkloreDensity": 0.04,
+      "dialogueRatio": 0.108,
+      "garbledTokenRatio": 0.0004,
+      "wordCount": 55752,
+      "topSignals": [
+        "dreams_psychology(8.4)",
+        "psychology(6.9)",
+        "dream_interpretation(6.6)"
+      ]
+    }
+  },
+  "structure": {
+    "strategy": "chapters-and-sections",
+    "chapters": 5,
+    "sections": 23
+  },
+  "chunks": 162,
+  "warnings": []
+}
