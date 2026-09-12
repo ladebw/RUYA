@@ -12,6 +12,7 @@ import { prisma } from '@/db/client';
 import { trackEvent } from '@/services/analytics/events';
 import type { Tradition } from '@prisma/client';
 import type { FormState } from '@/features/auth/form-state';
+import type { ReadingFormState } from '@/features/reading/reading-form-state';
 
 /** Traditions to favour when regenerating a reading from its stored topic. */
 function topicTraditions(topic: string | null): Tradition[] | undefined {
@@ -19,13 +20,11 @@ function topicTraditions(topic: string | null): Tradition[] | undefined {
   return found ? ([...found.traditions] as Tradition[]) : undefined;
 }
 
-export interface ReadingFormState extends FormState {
-  /** Present when the reading was saved but generation could not run. */
-  readingId?: string;
-  failure?: string;
-}
-
-export const EMPTY_READING_STATE: ReadingFormState = { ok: false };
+/*
+ * `ReadingFormState` and `EMPTY_READING_STATE` live in
+ * `features/reading/reading-form-state.ts`. A `'use server'` module may only
+ * export async functions, and the constant is a plain object.
+ */
 
 /**
  * Read whatever the reader wrote.

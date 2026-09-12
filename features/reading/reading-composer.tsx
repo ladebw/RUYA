@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
 import { useT } from '@/features/i18n/i18n-provider';
 import { ReadingCeremony } from '@/features/reading/reading-ceremony';
-import { EMPTY_READING_STATE, readAction } from '@/features/reading/actions';
+import { readAction } from '@/features/reading/actions';
+import { EMPTY_READING_STATE } from '@/features/reading/reading-form-state';
 import {
   clearDraft,
   readDraft,
