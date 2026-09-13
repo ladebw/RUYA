@@ -48,12 +48,16 @@ export default async function HomePage() {
         <h2 className="ruya-eyebrow">{t('home.examplesLabel')}</h2>
 
         {/*
-          One generous card per row until there is genuine room for two. The app
-          shell adds a 240px sidebar at 768px, which leaves only ~480px of
-          content — two columns there would squeeze the cards to ~228px and stop
-          them feeling cinematic. Two columns therefore start at 1024px.
+          One card per row on phones, two from 640px, three from 1024px.
+          
+          The artwork is portrait, which changes what "too narrow" means: at
+          768px the app shell adds a 240px sidebar and leaves ~480px of content,
+          so two columns give ~228px cards — which with a landscape crop was an
+          unusably short 133px band, but as portrait art is a comfortable 285px
+          of image. Three columns wait until 1024px, where the container stops
+          growing, so cards never stretch wide on a large display.
         */}
-        <ul className="ruya-stagger mt-5 grid grid-cols-1 gap-5 md:gap-6 lg:grid-cols-2">
+        <ul className="ruya-stagger mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {READING_EXAMPLES.map((example, index) => (
             <li key={example.topic} className="h-full">
               <ExploreCard

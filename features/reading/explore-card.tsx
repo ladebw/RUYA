@@ -17,14 +17,21 @@ export interface ExploreCardProps {
 }
 
 /**
- * One Home exploration card.
+ * One Home discovery card.
  *
  * The whole card is the link, not just the arrow — on a phone the arrow is a
- * 40px target in a 300px card, and making only that tappable would be a
+ * 40px target in a 400px card, and making only that tappable would be a
  * needless miss-tap generator. The arrow is decorative for the same reason.
  *
- * Artwork is data, not markup: it comes from `example.image`, so dropping in a
- * photograph is a one-line change in `features/reading/examples.ts`.
+ * The artwork is portrait (1024×1536 masters), so the image viewport is 4:5
+ * rather than a landscape band: these images carry their subject through the
+ * middle of the frame, and a wide crop would cut roughly a third of each one
+ * away. `object-cover` with a centre position keeps every principal object
+ * whole; a card whose artwork needs something else sets `image.position`.
+ *
+ * Nothing is laid over the artwork — no gradient, no scrim, no border, no
+ * badge. The images already carry gold and navy detail of their own, and the
+ * title sits below them where it stays legible in both appearances.
  */
 export function ExploreCard({ example, title, body, imageAlt, priority }: ExploreCardProps) {
   return (
@@ -32,15 +39,22 @@ export function ExploreCard({ example, title, body, imageAlt, priority }: Explor
       href={`/interpret?topic=${example.topic}`}
       className="group flex h-full flex-col overflow-hidden rounded-ruya-xl border border-border bg-surface shadow-ruya-xs transition-[transform,box-shadow,border-color] duration-300 ease-ruya hover:-translate-y-0.5 hover:border-border-strong hover:shadow-ruya-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
-      <div className="relative aspect-[17/10] w-full overflow-hidden bg-surface-sunken">
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-sunken">
         <Image
           src={example.image.src}
           alt={imageAlt}
           fill
           priority={priority}
-          // One column until 1024px, two beyond it, capped by the 896px container.
-          sizes="(min-width: 1024px) 448px, (min-width: 768px) 480px, 100vw"
-          className="object-cover transition-transform duration-700 ease-ruya group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          /*
+           * One column on phones, two from 640px, three from 1024px. The widest
+           * a card ever renders is a shade under 610px (single column just
+           * before the two-column breakpoint), and the narrowest is ~225px
+           * inside the desktop shell, so the top band is bounded rather than a
+           * bare `33vw` that would over-fetch on a wide screen.
+           */
+          sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) 50vw, 340px"
+          className="object-cover transition-transform duration-700 ease-ruya group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          style={{ objectPosition: example.image.position ?? 'center' }}
         />
       </div>
 
