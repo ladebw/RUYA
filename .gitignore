@@ -56,3 +56,14 @@ yarn-error.log*
 # committed either.
 /data/references/cleaned/
 /data/references/reports/dry-run-report.*
+
+# Home artwork masters.
+# The eight 1024×1536 PNGs (~2 MB each) are the originals the card derivatives
+# were produced from. They are never served and nothing references them, so they
+# are kept locally but not tracked — 16.8 MB of history for files no clone needs.
+# The served artwork is public/images/cards/*.webp; regenerate it from the
+# masters with `node scripts/optimise-home-art.mjs`.
+#
+# The pattern is anchored to this directory only, so it cannot catch the icons
+# in public/icons/ or any PNG placed inside public/images/cards/.
+/public/images/*.png
