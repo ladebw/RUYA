@@ -27,6 +27,7 @@
   --color-accent: var(--ruya-accent);
   --color-accent-soft: var(--ruya-accent-soft);
   --color-accent-strong: var(--ruya-accent-strong);
+  --color-accent-foreground: var(--ruya-accent-foreground);
 
   --color-primary: var(--ruya-primary);
   --color-primary-hover: var(--ruya-primary-hover);
@@ -115,6 +116,10 @@
   --ruya-accent: #b08a46;
   --ruya-accent-soft: #f1e7d3;
   --ruya-accent-strong: #7d5f28;
+  /* Ink that sits on the solid gold fill. The gold is the same role in both
+     themes, but the app's dark ink is not, so the pairing is named here rather
+     than guessed at the call site. */
+  --ruya-accent-foreground: #17160f;
 
   --ruya-primary: #17160f;
   --ruya-primary-hover: #2b2921;
@@ -160,6 +165,7 @@
   --ruya-accent: #c9a961;
   --ruya-accent-soft: #2a2418;
   --ruya-accent-strong: #dcbe7d;
+  --ruya-accent-foreground: #14150f;
 
   --ruya-primary: #c9a961;
   --ruya-primary-hover: #d8bc79;

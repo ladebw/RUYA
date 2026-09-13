@@ -82,6 +82,16 @@ const PAIRS: Array<{ label: string; bg: string; fg: string }> = [
   { label: 'ghost button', bg: '--ruya-surface', fg: '--ruya-text-muted' },
   { label: 'accent button / chip / badge', bg: '--ruya-accent-soft', fg: '--ruya-accent-strong' },
   {
+    label: 'gold read button',
+    bg: '--ruya-accent',
+    fg: '--ruya-accent-foreground',
+  },
+  {
+    label: 'gold read button disabled',
+    bg: '--ruya-accent-soft',
+    fg: '--ruya-text-muted',
+  },
+  {
     label: 'explore card arrow hover',
     bg: '--ruya-accent-strong',
     fg: '--ruya-background',

@@ -24,7 +24,7 @@ export default async function InterpretPage({
   searchParams: Promise<{ topic?: string }>;
 }) {
   await requireUser('/interpret');
-  const { t, locale } = await getLocaleContext();
+  const { t } = await getLocaleContext();
   const { topic } = await searchParams;
 
   const example = findExample(topic);
@@ -32,7 +32,6 @@ export default async function InterpretPage({
   return (
     <Container size="narrow" className="py-10 sm:py-16">
       <ReadingComposer
-        locale={locale}
         placeholder={example ? t(example.placeholderKey) : undefined}
         eyebrow={example ? t(example.titleKey) : null}
       />
