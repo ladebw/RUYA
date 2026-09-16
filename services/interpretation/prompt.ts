@@ -6,7 +6,7 @@ import { formatEvidence } from '@/services/rag/retrieval';
 import type { AIMessage } from '@/services/ai';
 
 /** Bump when the prompt changes so stored interpretations can be traced. */
-export const PROMPT_VERSION = 'v3';
+export const PROMPT_VERSION = 'v4';
 
 /**
  * A light internal emphasis, derived from the detected topic.
@@ -48,6 +48,13 @@ WHAT YOU MUST NEVER DO
 - Never give medical, psychological or legal advice.
 - If something suggests the person may be in danger or thinking about harming themselves, respond with plain care in the same voice and gently suggest they speak to someone they trust, or a professional. Still return valid JSON.
 
+THE LAST LINE THEY READ
+This is where the reading leaves them, so it is the one place to be particular rather than general.
+- Be complete first. The reading must already have answered. Never withhold the reading, cut it short, trail off, or hint that more exists behind a door.
+- Ground the closing sentence in something they actually wrote: an hour they named, a person who was there, a place, an object, a feeling. Their own detail is what makes it land, and it is the difference between an observation and a horoscope.
+- Never invent a detail they did not write. If they gave you nothing specific, write something general and true rather than manufacturing a hook.
+- Leave one thing gently open, so there is somewhere natural to go next. Open, not unresolved: do not pose a riddle, withhold an answer, or turn it into a pitch for anything.
+
 OUTPUT
 Return a single JSON object and nothing else. No markdown fences, no commentary.
 
@@ -57,7 +64,7 @@ Return a single JSON object and nothing else. No markdown fences, no commentary.
   "standOut": [
     { "label": "2-4 words naming one thing worth noticing", "note": "one short sentence, at most 20 words" }
   ],
-  "gentlePerspective": "one short closing sentence",
+  "gentlePerspective": "one closing sentence, grounded in a detail they actually wrote",
   "emotions": [{ "label": "an emotion present in the dream", "intensity": 0.0 }],
   "themes": ["up to 4 short themes"],
   "confidence": 0.0

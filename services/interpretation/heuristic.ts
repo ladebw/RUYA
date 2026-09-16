@@ -199,20 +199,74 @@ function buildStandOut(input: HeuristicInput): InterpretationOutput['standOut'] 
   return cards.slice(0, 3);
 }
 
+/** A clock time the reader actually put in their own words. */
+function mentionedClock(text: string): string | null {
+  const match = text.match(/\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\b/i);
+  if (!match) return null;
+  const hour = match[1];
+  const minutes = match[2];
+  const meridiem = (match[3] ?? '').replace(/\./g, '').toLowerCase();
+  return `${hour}${minutes ? `:${minutes}` : ''} ${meridiem.toUpperCase()}`;
+}
+
+/**
+ * People the reader would say "your" about.
+ *
+ * The lexicon matches bare nouns, so the closing line has to put the article
+ * back: "your sister" reads as someone speaking to them, "the sister" does not,
+ * while "the stranger" is the other way round.
+ */
+const RELATION_WORDS = new Set([
+  'mother', 'mom', 'mum', 'father', 'dad', 'sister', 'brother', 'son', 'daughter',
+  'grandmother', 'grandfather', 'aunt', 'uncle', 'cousin', 'wife', 'husband',
+  'partner', 'friend', 'boyfriend', 'girlfriend', 'colleague', 'boss', 'teacher',
+  'child', 'baby', 'family',
+]);
+
+function personPhrase(person: string): string {
+  const word = person.toLowerCase();
+  return RELATION_WORDS.has(word) ? `Your ${word}` : `The ${word}`;
+}
+
+/**
+ * The last line of the reading.
+ *
+ * It works hardest when it is built from something the reader actually wrote,
+ * so this reaches for the most particular thing available — an hour they named,
+ * a person who was there, a place, a feeling — before falling back to a general
+ * line. Nothing here is invented: every branch is conditioned on the extraction
+ * having found that detail in their own words, which is the difference between
+ * an observation and a manufactured hook.
+ *
+ * It stays an observation, in one sentence. The reading has already answered by
+ * this point, and the line opens a direction rather than withholding one.
+ */
 function buildGentlePerspective(input: HeuristicInput): string {
   const focal = input.extraction.symbols[0]?.canonicalName.toLowerCase();
   const emotion = input.extraction.emotions[0]?.label;
+  const person = input.extraction.people[0];
+  const place = input.extraction.places[0];
+  const clock = mentionedClock(input.dreamText);
 
+  if (clock) {
+    return `The hour you named may be carrying more than the rest of it, so it is worth noticing what you felt at ${clock}.`;
+  }
+  if (person) {
+    return `${personPhrase(person)} may be the part worth staying with, and what they were doing there is often what opens a dream.`;
+  }
+  if (place) {
+    return `The ${place} is doing quiet work here, and what it means to you is the part no one else could read.`;
+  }
   if (input.recurringNote) {
-    return 'That it keeps returning is the point. It is asking for attention, not for an answer.';
+    return 'That it keeps returning may be the point, asking for attention rather than for an answer.';
   }
   if (emotion) {
-    return `Sitting with the ${emotion} without rushing to resolve it is often where the useful part happens.`;
+    return `The ${emotion} is worth trusting as the truest thing in it, since it usually points at something still live for you.`;
   }
   if (focal) {
-    return `Not knowing yet what the ${focal} is asking of you is a normal place to be.`;
+    return `What the ${focal} means to you specifically is likely the part that matters most.`;
   }
-  return 'Not knowing yet what it is asking of you is a normal place to be.';
+  return 'What stayed with you after waking is usually a better guide than any single image.';
 }
 
 function computeConfidence(input: HeuristicInput): number {
