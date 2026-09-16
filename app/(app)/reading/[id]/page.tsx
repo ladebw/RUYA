@@ -89,7 +89,12 @@ export default async function ReadingPage({
       <ReadingExperience
         readingId={reading.id}
         card={
-          <ReadingCard card={reading.card} createdAt={reading.createdAt} locale={locale} />
+          <ReadingCard
+            card={reading.card}
+            createdAt={reading.createdAt}
+            topic={reading.intent}
+            locale={locale}
+          />
         }
       />
 

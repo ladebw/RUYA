@@ -3,13 +3,20 @@ import type { ReadingMessageRole, Tradition } from '@prisma/client';
 import { prisma } from '@/db/client';
 import { getServerEnv } from '@/lib/env.server';
 import { getAIProvider, recordAIRequest } from '@/services/ai';
-import { AIProviderError, type AIMessage } from '@/services/ai/types';
+import { AIProviderError } from '@/services/ai/types';
 import { getAIConfig } from '@/services/admin/settings';
 import { trackEvent } from '@/services/analytics/events';
 import { extractDreamEntities } from '@/services/symbols/extractor';
 import { loadSymbolMeanings } from '@/services/symbols/meanings';
 import { retrievePassages, type RetrievedPassage } from '@/services/rag/retrieval';
-import { stripSourceReferences } from '@/services/interpretation/schema';
+import {
+  FOLLOWUP_MAX_OUTPUT_TOKENS,
+  FOLLOWUP_PASSAGE_COUNT,
+  buildFollowUpMessages,
+  joinWithAnd,
+  mentionedTime,
+  selectFollowUpPassages,
+} from '@/services/reading/chat-prompt';
 import { detectIntent, type ReadingIntent, type ReadingTopic } from '@/services/reading/intent';
 import { checkRateLimit } from '@/services/security/rate-limit';
 import { isSpeculativeTopic } from '@/services/reading/intent';
@@ -131,6 +138,7 @@ export async function askFollowUp(input: AskFollowUpInput): Promise<FollowUpResu
           title: true,
           summary: true,
           overall: true,
+          symbolReadings: true,
           citations: {
             select: { title: true, author: true, tradition: true, excerpt: true, relevance: true },
             orderBy: { relevance: 'desc' },
@@ -156,7 +164,22 @@ export async function askFollowUp(input: AskFollowUpInput): Promise<FollowUpResu
 
   // --- retrieval for this specific question ---------------------------------
   const readingText = reading.normalizedText || reading.content;
-  const extraction = extractDreamEntities(`${question}\n${readingText}`);
+  const questionEntities = extractDreamEntities(question);
+  const readingEntities = extractDreamEntities(readingText);
+
+  /*
+   * The reader's own message is the query. Feeding the whole reading in as the
+   * query — which is what used to happen — let the dream swamp the question, so
+   * a follow-up about one detail pulled passages chosen by the reading at large
+   * and the answer drifted onto symbols the reader never mentioned.
+   *
+   * When the message names nothing recognisable, the reading's own symbols are
+   * used instead, so the background still has something to anchor to.
+   */
+  const extraction =
+    questionEntities.symbols.length > 0
+      ? { ...questionEntities, themes: [...questionEntities.themes, ...readingEntities.themes] }
+      : readingEntities;
 
   const preferredTraditions = Array.from(
     new Set<Tradition>([
@@ -167,14 +190,17 @@ export async function askFollowUp(input: AskFollowUpInput): Promise<FollowUpResu
 
   let passages: RetrievedPassage[] = [];
   try {
-    passages = await retrievePassages(
-      {
-        text: `${readingText}\n\n${question}`,
-        extraction,
-        preferredTraditions,
-        topic: intent.topic,
-      },
-      { topK: 5 },
+    passages = selectFollowUpPassages(
+      await retrievePassages(
+        {
+          text: question,
+          extraction,
+          preferredTraditions,
+          topic: intent.topic,
+        },
+        { topK: FOLLOWUP_PASSAGE_COUNT },
+      ),
+      FOLLOWUP_PASSAGE_COUNT,
     );
   } catch {
     passages = [];
@@ -213,6 +239,9 @@ export async function askFollowUp(input: AskFollowUpInput): Promise<FollowUpResu
         messages,
         model: aiConfig.model || provider.defaultModel,
         temperature: aiConfig.temperature,
+        // Chat is a conversation, not an essay: its own small budget, kept
+        // separate from the full reading's much larger one.
+        maxOutputTokens: FOLLOWUP_MAX_OUTPUT_TOKENS,
       });
 
       answer = completion.text.trim();
@@ -248,8 +277,14 @@ export async function askFollowUp(input: AskFollowUpInput): Promise<FollowUpResu
     answer = await composeDeterministicAnswer({
       question,
       intent,
-      passages,
       speculative: isPredictionQuestion(question) || isSpeculativeTopic(intent.topic),
+      /*
+       * The fallback gets the reading's own headings so it can stay on the
+       * reader's subject instead of replying generically. It never gets the
+       * retrieved passages: those are evidence for a model to synthesise, and
+       * handing them to a template is what produced dictionary dumps.
+       */
+      focus: readingFocus(interpretation?.symbolReadings, 2),
     });
   }
 
@@ -329,161 +364,93 @@ export async function clearConversation(userId: string, readingId: string): Prom
 // Prompt + deterministic composer
 // ---------------------------------------------------------------------------
 
-const FOLLOWUP_SYSTEM_PROMPT = `You are RUYA, continuing a reading you have already given. The reader is asking a follow-up about it.
+/**
+ * The headings a reading singled out, read defensively.
+ *
+ * `symbolReadings` is a JSON column, so this narrows rather than trusts it — a
+ * shape written by an older version must not be able to break a reply.
+ */
+function readingFocus(raw: unknown, limit: number): string[] {
+  if (!Array.isArray(raw)) return [];
 
-HOW YOU ANSWER
-- Answer the actual question in the first sentence or two. No preamble.
-- Speak to the reader directly, in the second person.
-- Two or three short sentences, then at most one further short paragraph. Keep it brief.
-- Warm, calm and plain. The same voice as the reading.
-- Plain prose. No headings, no bullet lists, no markdown.
-- Never mention where an idea came from. No books, authors, traditions, sources or research, and never hint that anything was consulted. If you cannot say it in your own voice, leave it out.
-- Do not compare schools of thought. You are one reader, not a panel.
-- Never mention being a model, an AI or a system.
-
-WHAT YOU MUST NEVER DO
-- Never predict. Not death, illness, accidents, pregnancy, infidelity, money, or anyone's actions.
-- Never state a supernatural or divinatory claim as fact.
-- Never say that anyone is cheating, dying, cursed or ill.
-- Never present the reading as objective fact.`;
-
-interface BuildFollowUpInput {
-  question: string;
-  readingText: string;
-  readingTitle: string;
-  readingSummary: string;
-  readingOverall: string;
-  passages: readonly RetrievedPassage[];
-  speculative: boolean;
-}
-
-function buildFollowUpMessages(input: BuildFollowUpInput): AIMessage[] {
-  const background = input.passages
-    .map((passage) => passage.content)
-    .filter((content) => content.trim().length > 0)
-    .join('\n\n');
-
-  const parts = [
-    `THE READING BEING DISCUSSED`,
-    input.readingTitle ? `Title: ${input.readingTitle}` : '',
-    input.readingOverall ? `Reading:\n${input.readingOverall}` : input.readingSummary,
-    '',
-    `THE WRITING IT CAME FROM`,
-    '"""',
-    input.readingText.slice(0, 2500),
-    '"""',
-    '',
-    `THE READER'S FOLLOW-UP QUESTION`,
-    input.question,
-  ];
-
-  if (input.speculative) {
-    parts.push(
-      '',
-      'This question asks for something that cannot be known. Say plainly and briefly that a reading is not a forecast, then offer what the images can usefully show instead.',
-    );
+  const labels: string[] = [];
+  for (const entry of raw) {
+    if (entry && typeof entry === 'object' && 'name' in entry) {
+      const name = (entry as { name?: unknown }).name;
+      if (typeof name === 'string' && name.trim().length > 0) labels.push(name.trim());
+    }
+    if (labels.length >= limit) break;
   }
-
-  if (background.length > 0) {
-    /*
-     * Private background, framed so the model absorbs it rather than presents
-     * it. The reader must never learn that anything was consulted.
-     */
-    parts.push(
-      '',
-      'BACKGROUND YOU HAVE ALREADY READ (private. It informs your answer silently. Never quote it, name it, cite it, or hint that anything was consulted.):',
-      background,
-    );
-  }
-
-  return [
-    { role: 'system', content: FOLLOWUP_SYSTEM_PROMPT },
-    { role: 'user', content: parts.filter((part) => part !== '').join('\n') },
-  ];
+  return labels;
 }
 
 interface ComposeInput {
   question: string;
   intent: ReadingIntent;
-  passages: readonly RetrievedPassage[];
   speculative: boolean;
-}
-
-/** "a", "a and b", "a, b and c". */
-function joinWithAnd(items: readonly string[]): string {
-  const list = items.map((item) => item.trim()).filter((item) => item.length > 0);
-  if (list.length === 0) return '';
-  if (list.length === 1) return list[0] ?? '';
-  if (list.length === 2) return `${list[0]} and ${list[1]}`;
-  return `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+  /** What the reading itself singled out, so the fallback stays on subject. */
+  focus: string[];
 }
 
 /**
  * Deterministic answer composition.
  *
  * Used when no provider is configured and as the fallback when one fails. It
- * answers from the same themes the model would receive, in the same voice: it
- * never mentions a book, an author, a tradition or a source, because the reader
- * must not be able to tell a grounded answer from an ungrounded one.
+ * answers in the same voice and at the same length as the model would: one or
+ * two short sentences.
+ *
+ * It deliberately has no access to the retrieved passages. An earlier version
+ * reached for the first passage whenever the question named nothing it could
+ * recognise, and printed it — and because the corpus stores dream dictionaries
+ * as long alphabetical runs, a question about waking at 2am came back as
+ * entries for nets, nettles, New Year and niece. Retrieved text is evidence for
+ * a model to synthesise, never an answer to hand to a reader.
  */
 async function composeDeterministicAnswer(input: ComposeInput): Promise<string> {
-  const parts: string[] = [];
-
-  // 1. Answer the prediction-type question honestly and first.
   if (input.speculative) {
-    parts.push(
-      'A reading is not a forecast. No image tells you what is going to happen, and it would be dishonest to pretend otherwise. What it can do is show you what you are already carrying.',
-    );
+    return 'A reading is not a forecast, so I cannot tell you what will happen. What it can show you is what you are already carrying.';
   }
 
-  // 2. If the question names something, answer about that thing directly.
-  const namedSymbols = extractDreamEntities(input.question).symbols.slice(0, 2);
+  // A time the reader raised is the most concrete thing to meet them on, and it
+  // is theirs — nothing here is invented.
+  const time = mentionedTime(input.question);
+  if (time) {
+    return `Waking around ${time} can leave a dream feeling unusually vivid or emotionally charged, though the hour itself does not give it a fixed meaning. What you felt on waking matters more than the clock.`;
+  }
 
-  if (namedSymbols.length > 0) {
-    const meanings = await loadSymbolMeanings(
-      namedSymbols.map((symbol) => symbol.slug),
-      'en',
-    );
+  const named = extractDreamEntities(input.question).symbols.slice(0, 1);
+  if (named.length > 0) {
+    const symbol = named[0];
+    const meanings = symbol
+      ? await loadSymbolMeanings([symbol.slug], 'en')
+      : new Map<string, Array<{ positiveThemes: string[]; negativeThemes: string[] }>>();
+    const chosen = symbol ? (meanings.get(symbol.slug) ?? [])[0] : undefined;
+    const name = symbol?.canonicalName.toLowerCase() ?? '';
 
-    for (const symbol of namedSymbols) {
-      const chosen = (meanings.get(symbol.slug) ?? [])[0];
-      if (!chosen) continue;
+    const themes = chosen
+      ? [...chosen.positiveThemes, ...chosen.negativeThemes].slice(0, 2)
+      : [];
 
-      const name = symbol.canonicalName.toLowerCase();
-      const themes = [...chosen.positiveThemes, ...chosen.negativeThemes].slice(0, 3);
-
-      if (themes.length > 0) {
-        parts.push(
-          `The ${name} tends to carry ${joinWithAnd(themes)}. In your reading it is working alongside everything else there rather than on its own, so read it against what was happening for you at the time.`,
-        );
-      } else {
-        parts.push(
-          `The ${name} is best read from what it meant to you in the moment rather than from a fixed meaning.`,
-        );
-      }
+    if (themes.length > 0) {
+      return `The ${name} tends to carry ${joinWithAnd(themes)}. In your reading it works alongside everything else there, so read it against what was happening for you at the time.`;
     }
+
+    return `The ${name} is best read from what it meant to you in the moment rather than from a fixed meaning.`;
   }
 
-  // 3. If nothing was named, offer what the reading itself was circling.
-  if (parts.length === 0) {
-    const passage = input.passages[0];
-    if (passage) {
-      const gist = stripSourceReferences(passage.content).text.trim();
-      parts.push(
-        gist.length > 40
-          ? gist
-          : 'That part is best read from your own association. Ask about a particular image in the reading and I can look at it on its own.',
-      );
-    } else {
-      parts.push(
-        'That part is best read from your own association rather than from a fixed meaning. Ask about a particular image in the reading and I can look at it on its own.',
-      );
-    }
+  // Nothing concrete in the message: stay short, be honest, and hand the turn
+  // back — pointing at what the reading actually singled out, so the reader has
+  // somewhere to go rather than a generic brush-off.
+  const anchor = input.focus[0];
+  if (anchor && /more|explain|why|how|detail|go on/i.test(input.question)) {
+    return `Your reading kept returning to ${anchor.toLowerCase()}, and that is where the detail is worth pulling apart. Say what you noticed about it and I will look at that specifically.`;
   }
 
-  parts.push('Tell me which part of it you keep coming back to.');
+  if (anchor) {
+    return `That is best read from what it meant to you in the moment rather than from a fixed meaning. Your reading put its weight on ${anchor.toLowerCase()} — is that what you mean?`;
+  }
 
-  return parts.join('\n\n');
+  return 'That part is best read from what it meant to you in the moment rather than from a fixed meaning. Which image in the reading is it about?';
 }
 
 export type { RetrievedPassage };

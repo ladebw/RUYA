@@ -414,6 +414,55 @@
     padding-top: env(safe-area-inset-top, 0px);
   }
 
+  /*
+     The reading is a printed page.
+     ---------------------------------------------------------------------------
+     It is cream in both appearances: a reading is something to keep, and making
+     it change colour depending on the hour would be the opposite of that. Rather
+     than hard-code colours in the component, this re-declares the light palette
+     locally, so every semantic utility inside — text-foreground, bg-surface,
+     border-border — resolves to its warm value here and nothing inside needs to
+     know it is sitting on an island.
+
+     No new colours: these are the light theme's own values, reused as a role.
+  */
+  .ruya-paper {
+    /*
+       Warm off-white rather than the page's own cream, so the card reads as a
+       sheet laid on the page in light mode as well as dark: the page is
+       #faf7f1, this is a shade brighter, with a border and a shadow doing the
+       separating. The inset rows below it are a shade deeper again, so they
+       read as pressed into the paper rather than floating on it.
+    */
+    --ruya-background: #fffdf8;
+    --ruya-background-subtle: #faf6ec;
+    --ruya-surface: #f8f4ea;
+    --ruya-surface-elevated: #fffdf8;
+    --ruya-surface-sunken: #f2ecdd;
+    --ruya-chrome: rgb(250 247 241 / 0.82);
+
+    --ruya-text: #16150f;
+    --ruya-text-muted: #56534a;
+    --ruya-text-subtle: #6f6a5b;
+
+    --ruya-border: #e6e0d3;
+    --ruya-border-strong: #cec5b0;
+
+    --ruya-accent: #b08a46;
+    --ruya-accent-soft: #f1e7d3;
+    --ruya-accent-strong: #7d5f28;
+    --ruya-accent-foreground: #17160f;
+
+    --ruya-shadow-xs: 0 1px 2px rgb(38 32 18 / 0.05);
+    --ruya-shadow-sm: 0 1px 2px rgb(38 32 18 / 0.05), 0 4px 12px -6px rgb(38 32 18 / 0.1);
+
+    /* The paper itself. Resolved from the tokens just re-declared above, so a
+       child asking for `bg-surface` and this card asking for `bg-background`
+       both land on warm values. */
+    background-color: var(--ruya-background);
+    color: var(--ruya-text);
+  }
+
   .ruya-safe-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
