@@ -44,7 +44,7 @@ export function MarketingHeader({ signedIn }: MarketingHeaderProps) {
           <div className="hidden items-center gap-2 md:flex">
             {signedIn ? (
               <Button asChild size="sm">
-                <Link href="/home">{t('nav.home')}</Link>
+                <Link href="/interpret">{t('nav.openApp')}</Link>
               </Button>
             ) : (
               <>
@@ -89,7 +89,7 @@ export function MarketingHeader({ signedIn }: MarketingHeaderProps) {
             <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
               {signedIn ? (
                 <Button asChild block>
-                  <Link href="/home">{t('nav.home')}</Link>
+                  <Link href="/interpret">{t('nav.openApp')}</Link>
                 </Button>
               ) : (
                 <>

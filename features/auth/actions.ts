@@ -62,7 +62,7 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     return { ok: false, error: 'auth.errors.invalidCredentials', fieldErrors: fieldErrors(parsed.error) };
   }
 
-  const redirectTo = (formData.get('next') as string | null) || '/home';
+  const redirectTo = (formData.get('next') as string | null) || '/interpret';
 
   try {
     await signIn('credentials', {
@@ -93,10 +93,10 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   }
 
   if (user && !user.onboardingCompletedAt) {
-    redirect('/onboarding');
+    redirect('/welcome');
   }
 
-  redirect(redirectTo.startsWith('/') ? redirectTo : '/home');
+  redirect(redirectTo.startsWith('/') ? redirectTo : '/interpret');
 }
 
 export async function registerAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -152,7 +152,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
   }
 
   await applySessionPersistence(true);
-  redirect('/onboarding');
+  redirect('/welcome');
 }
 
 export async function logoutAction(): Promise<void> {

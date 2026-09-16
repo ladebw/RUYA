@@ -77,7 +77,7 @@ export async function createDreamAction(
       userId: user.id,
       props: { style: parsed.data.style, applied: false },
     });
-      revalidatePath('/home');
+      revalidatePath('/history');
     return { ok: true, dreamId: dream.id };
   }
 
@@ -97,7 +97,7 @@ export async function createDreamAction(
     /* insights are derived data */
   }
 
-  revalidatePath('/home');
+  revalidatePath('/history');
 
   if (!result.ok) {
     return {
@@ -199,7 +199,7 @@ export async function deleteDreamAction(dreamId: string): Promise<FormState> {
   const deleted = await deleteDream(user.id, dreamId);
   if (!deleted) return { ok: false, error: 'errors.forbiddenTitle' };
 
-  revalidatePath('/home');
+  revalidatePath('/history');
   return { ok: true };
 }
 

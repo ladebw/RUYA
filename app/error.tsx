@@ -38,7 +38,7 @@ export default function ErrorBoundary({
             Try again
           </Button>
           <Button asChild variant="secondary">
-            <Link href="/home">Go home</Link>
+            <Link href="/interpret">Go home</Link>
           </Button>
         </div>
       </Card>

@@ -26,7 +26,7 @@ export function DesktopSidebar({ isAdmin, tier }: DesktopSidebarProps) {
   return (
     <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-e border-border bg-surface/50 md:flex">
       <div className="flex h-16 items-center px-6">
-        <Logo href="/home" size="sm" />
+        <Logo href="/interpret" size="sm" />
       </div>
 
       <nav className="flex-1 px-3" aria-label={t('nav.mainNavigation')}>

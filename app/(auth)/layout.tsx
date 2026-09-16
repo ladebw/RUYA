@@ -20,7 +20,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
             <Logo href="/" size="sm" />
             {user ? (
               <Link
-                href="/home"
+                href="/interpret"
                 className="text-small text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
               >
                 {localeContext.t('common.continue')}

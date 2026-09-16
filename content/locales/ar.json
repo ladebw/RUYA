@@ -47,9 +47,9 @@
                    "learnMore":  "اعرف المزيد"
                },
     "nav":  {
-                "home":  "الرئيسية",
                 "dreams":  "الأحلام",
                 "interpret":  "تفسير",
+                "openApp":  "افتح رؤيا",
                 "insights":  "رؤى",
                 "profile":  "الملف",
                 "symbols":  "الرموز",
@@ -664,7 +664,7 @@
                     "ceremonyTagline":  "نسخة أعمق منك، دائماً معك.",
                     "standsOut":  "ما يبرز",
                     "gentlePerspective":  "نظرة لطيفة",
-                    "chatAboutThis":  "تحدّث عن هذا",
+                    "chatWithMe":  "تحدّث معي",
                     "newReading":  "قراءة جديدة",
                     "readAgain":  "اقرأ شيئًا آخر",
                     "backToHome":  "الرئيسية",
@@ -698,6 +698,7 @@
                  "empty":  "اسأل عن أي شيء في هذه القراءة: رمز، أو شعور، أو جزء بقي معك.",
                  "placeholder":  "اسأل عن هذه القراءة…",
                  "send":  "إرسال",
+                 "backToReading":  "العودة إلى القراءة",
                  "thinking":  "تفكير…",
                  "suggestSymbol":  "وماذا عن {symbol}؟",
                  "suggestDeeper":  "أخبرني المزيد عن ذلك",

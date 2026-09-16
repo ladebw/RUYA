@@ -47,9 +47,9 @@
                    "learnMore":  "Learn more"
                },
     "nav":  {
-                "home":  "Home",
                 "dreams":  "Dreams",
                 "interpret":  "Interpret",
+                "openApp":  "Open RUYA",
                 "insights":  "Insights",
                 "profile":  "Profile",
                 "symbols":  "Symbols",
@@ -664,7 +664,7 @@
                     "ceremonyTagline":  "A deeper you, always with you.",
                     "standsOut":  "What stands out",
                     "gentlePerspective":  "A gentle perspective",
-                    "chatAboutThis":  "Chat about this",
+                    "chatWithMe":  "Chat with me",
                     "newReading":  "New reading",
                     "readAgain":  "Read something else",
                     "backToHome":  "Home",
@@ -698,6 +698,7 @@
                  "empty":  "Ask about anything in this reading — a symbol, a feeling, a part that stayed with you.",
                  "placeholder":  "Ask about this reading…",
                  "send":  "Send",
+                 "backToReading":  "Back to the reading",
                  "thinking":  "Thinking…",
                  "suggestSymbol":  "What about the {symbol}?",
                  "suggestDeeper":  "Tell me more about that",

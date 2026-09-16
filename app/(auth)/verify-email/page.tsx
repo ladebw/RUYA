@@ -45,7 +45,7 @@ export default async function VerifyEmailPage({
 
       <div className="mt-6 flex flex-col gap-2">
         <Button asChild block>
-          <Link href="/home">{t('nav.home')}</Link>
+          <Link href="/interpret">{t('nav.openApp')}</Link>
         </Button>
         {!success ? (
           <Button asChild variant="secondary" block>

@@ -15,7 +15,7 @@ export default async function NotFound() {
 
       <div className="mt-7 flex flex-col gap-2 sm:flex-row">
         <Button asChild size="lg">
-          <Link href="/home">{t('errors.goHome')}</Link>
+          <Link href="/interpret">{t('errors.goHome')}</Link>
         </Button>
         <Button asChild variant="secondary" size="lg">
           <Link href="/help">{t('legal.helpTitle')}</Link>

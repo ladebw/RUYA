@@ -46,6 +46,6 @@ export async function dismissInsightAction(insightId: string): Promise<FormState
   const dismissed = await dismissInsight(user.id, insightId);
   if (!dismissed) return { ok: false, error: 'errors.forbiddenTitle' };
 
-  revalidatePath('/home');
+  revalidatePath('/history');
   return { ok: true };
 }

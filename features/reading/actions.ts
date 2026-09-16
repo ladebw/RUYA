@@ -64,7 +64,6 @@ export async function readAction(
     return { ok: false, error: 'common.somethingWentWrong' };
   }
 
-  revalidatePath('/home');
   revalidatePath('/history');
 
   if (result.failure) {
@@ -145,6 +144,5 @@ export async function deleteReadingAction(readingId: string): Promise<FormState>
   await trackEvent('dream_exported', { userId: user.id, props: { surface: 'delete_reading' } });
 
   revalidatePath('/history');
-  revalidatePath('/home');
   return { ok: true };
 }

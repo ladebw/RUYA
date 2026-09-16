@@ -13,7 +13,7 @@ export default async function WelcomePage() {
   const user = await requireUser('/welcome');
   const { locale, dir } = await getLocaleContext();
 
-  if (user.onboardingCompletedAt) redirect('/home');
+  if (user.onboardingCompletedAt) redirect('/interpret');
 
   return (
     <I18nProvider locale={locale}>

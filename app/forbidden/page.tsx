@@ -25,7 +25,7 @@ export default async function ForbiddenPage() {
 
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button asChild>
-            <Link href="/home">{t('errors.goHome')}</Link>
+            <Link href="/interpret">{t('errors.goHome')}</Link>
           </Button>
           <Button asChild variant="secondary">
             <Link href="/profile">{t('profile.title')}</Link>

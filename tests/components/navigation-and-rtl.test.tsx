@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({
@@ -8,52 +8,45 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
-import { I18nProvider } from '@/features/i18n/i18n-provider';
 import { Logo } from '@/components/brand/logo';
-import { PRIMARY_NAV } from '@/features/navigation/nav-items';
+import { I18nProvider, useT } from '@/features/i18n/i18n-provider';
+import { PRIMARY_NAV, isActivePath } from '@/features/navigation/nav-items';
 import { getDictionary } from '@/lib/i18n/translate';
 
-let currentPath = '/home';
+let currentPath = '/interpret';
 
 afterEach(() => {
-  currentPath = '/home';
+  currentPath = '/interpret';
   document.documentElement.removeAttribute('dir');
   document.documentElement.removeAttribute('lang');
 });
 
-function navLinks(): HTMLElement[] {
-  const nav = screen.getByRole('navigation', { name: getDictionary('en').nav.mainNavigation });
-  return within(nav).getAllByRole('link') as HTMLElement[];
+/** Minimal consumer so the provider's locale can be asserted without a screen. */
+function TranslatedLabel() {
+  const t = useT();
+  return <span>{t('nav.interpret')}</span>;
 }
 
-function activeLinks(): HTMLElement[] {
-  return screen
-    .getAllByRole('link')
-    .filter((link) => link.getAttribute('aria-current') === 'page') as HTMLElement[];
-}
-
-describe('MobileBottomNav', () => {
+describe('primary navigation', () => {
   /**
-   * The simplified product has exactly three destinations. Symbols, insights,
-   * journal, intuition, search and notifications are no longer places you go —
-   * what was worth keeping from them now lives inside a reading.
+   * RUYA has two destinations and no more. Home is retired: the input is the
+   * front door, so a screen introducing it was a step between the reader and
+   * the thing they came to do.
    */
-  it('renders exactly Home, Interpret and Profile', () => {
-    render(<MobileBottomNav />);
+  it('is exactly Interpret and Profile', () => {
+    expect(PRIMARY_NAV.map((item) => item.href)).toEqual(['/interpret', '/profile']);
+  });
 
-    expect(navLinks().map((link) => link.getAttribute('href'))).toEqual([
-      '/home',
-      '/interpret',
-      '/profile',
-    ]);
+  it('no longer contains Home', () => {
+    expect(PRIMARY_NAV.map((item) => item.href)).not.toContain('/home');
+    expect(PRIMARY_NAV.map((item) => item.labelKey)).not.toContain('nav.home');
   });
 
   it('exposes no retired destinations', () => {
-    render(<MobileBottomNav />);
-    const hrefs = navLinks().map((link) => link.getAttribute('href'));
+    const hrefs = PRIMARY_NAV.map((item) => item.href);
 
     for (const retired of [
+      '/home',
       '/symbols',
       '/insights',
       '/intuition',
@@ -68,56 +61,23 @@ describe('MobileBottomNav', () => {
     }
   });
 
-  it('marks the active destination for assistive technology', () => {
-    currentPath = '/profile';
-    render(<MobileBottomNav />);
-
-    const active = activeLinks();
-    expect(active).toHaveLength(1);
-    expect(active[0]?.getAttribute('href')).toBe('/profile');
-  });
-
-  it('keeps a reading highlighted under Interpret', () => {
-    currentPath = '/reading/abc123';
-    render(<MobileBottomNav />);
-
-    const active = activeLinks();
-    expect(active).toHaveLength(1);
-    expect(active[0]?.getAttribute('href')).toBe('/interpret');
-  });
-
-  it('keeps reading history highlighted under Profile', () => {
-    // History is no longer a tab; it is a row on Profile, so Profile stays lit.
-    currentPath = '/history';
-    render(<MobileBottomNav />);
-    expect(activeLinks()[0]?.getAttribute('href')).toBe('/profile');
-  });
-
   it('marks the Interpret action as the primary destination', () => {
-    render(<MobileBottomNav />);
-
     const primary = PRIMARY_NAV.filter((item) => item.primary === true);
     expect(primary).toHaveLength(1);
     expect(primary[0]?.href).toBe('/interpret');
-
-    // And it is rendered in the gold accent, not the neutral text colour.
-    const interpretLink = navLinks().find(
-      (link) => link.getAttribute('href') === '/interpret',
-    );
-    expect(interpretLink?.className).toContain('text-accent-strong');
   });
 
-  it('renders a translated label for every destination', () => {
-    render(<MobileBottomNav />);
-
-    expect(screen.getByText(getDictionary('en').nav.home)).toBeTruthy();
-    expect(screen.getByText(getDictionary('en').nav.interpret)).toBeTruthy();
-    expect(screen.getByText(getDictionary('en').nav.profile)).toBeTruthy();
+  it('keeps a reading highlighted under Interpret', () => {
+    const interpret = PRIMARY_NAV.find((item) => item.href === '/interpret');
+    expect(interpret).toBeTruthy();
+    expect(isActivePath('/reading/abc123', interpret!)).toBe(true);
+    expect(isActivePath('/interpret', interpret!)).toBe(true);
   });
 
-  it('keeps every navigation item reachable by its declared route', () => {
-    // Guards against PRIMARY_NAV drifting away from what is actually rendered.
-    expect(PRIMARY_NAV.map((item) => item.href)).toEqual(['/home', '/interpret', '/profile']);
+  it('keeps reading history highlighted under Profile', () => {
+    // History is not a tab; it is a row on Profile, so Profile stays lit.
+    const profile = PRIMARY_NAV.find((item) => item.href === '/profile');
+    expect(isActivePath('/history', profile!)).toBe(true);
   });
 });
 
@@ -150,10 +110,10 @@ describe('I18nProvider and right-to-left layout', () => {
     expect(document.documentElement.getAttribute('dir')).toBe('ltr');
   });
 
-  it('translates a nested component according to the provider locale', () => {
+  it('translates a component according to the provider locale', () => {
     render(
       <I18nProvider locale="fr">
-        <MobileBottomNav />
+        <TranslatedLabel />
       </I18nProvider>,
     );
 
@@ -161,15 +121,15 @@ describe('I18nProvider and right-to-left layout', () => {
     expect(screen.queryByText(getDictionary('en').nav.interpret)).toBeNull();
   });
 
-  it('renders Arabic navigation right-to-left without losing the labels', () => {
+  it('renders Arabic labels without losing them', () => {
     render(
       <I18nProvider locale="ar">
-        <MobileBottomNav />
+        <TranslatedLabel />
       </I18nProvider>,
     );
 
     expect(document.documentElement.getAttribute('dir')).toBe('rtl');
-    expect(screen.getByText(getDictionary('ar').nav.home)).toBeTruthy();
+    expect(screen.getByText(getDictionary('ar').nav.interpret)).toBeTruthy();
   });
 });
 
@@ -197,9 +157,9 @@ describe('Logo', () => {
   });
 
   it('renders as a labelled link when given an href', () => {
-    render(<Logo href="/home" />);
+    render(<Logo href="/interpret" />);
     const link = screen.getByRole('link', { name: /RUYA/i });
-    expect(link.getAttribute('href')).toBe('/home');
+    expect(link.getAttribute('href')).toBe('/interpret');
   });
 
   it('never replaces the wordmark with a time icon', () => {

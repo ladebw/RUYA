@@ -55,7 +55,7 @@ describe('locale dictionaries', () => {
 
 describe('translate', () => {
   it('resolves a dotted key', () => {
-    expect(lookup(en, 'nav.home')).toBe('Home');
+    expect(lookup(en, 'nav.interpret')).toBe('Interpret');
     expect(lookup(en, 'auth.errors.invalidCredentials')).toContain('does not match');
   });
 
@@ -74,14 +74,14 @@ describe('translate', () => {
 
   it('translates into Arabic and reports right-to-left', () => {
     const t = createTranslator('ar');
-    expect(t('nav.home')).toBe('الرئيسية');
+    expect(t('nav.interpret')).toBe('تفسير');
     expect(t.dir).toBe('rtl');
     expect(t.locale).toBe('ar');
   });
 
   it('translates into French', () => {
     const t = createTranslator('fr');
-    expect(t('nav.home')).toBe('Accueil');
+    expect(t('nav.interpret')).toBe('Interpréter');
     expect(t.dir).toBe('ltr');
   });
 

@@ -82,6 +82,33 @@ export async function checkInterpretationQuota(
   };
 }
 
+/**
+ * Whether this account may open the conversation that follows a reading.
+ *
+ * Chat is planned as a paid capability, with one free reading a day, so this is
+ * a separate decision from the reading quota above rather than another counter
+ * on it. It is the single gate: when billing exists, the paywall hangs off this
+ * result and no component decides for itself.
+ *
+ * Until then it allows everyone, so the whole conversation experience can be
+ * built and tested end to end. It deliberately does not read `tier` — inferring
+ * a paid state from the subscription column before billing exists would be a
+ * fake entitlement, not a gate.
+ */
+export interface ChatEntitlement {
+  allowed: boolean;
+  /** Why, so a paywall can say something true and logs can explain the outcome. */
+  reason: 'development' | 'entitled' | 'not_entitled';
+}
+
+export async function checkChatEntitlement(userId: string): Promise<ChatEntitlement> {
+  // Async because the real implementation reads subscription and daily-usage
+  // state; callers are already written to await it, so adding that later is a
+  // change to this body alone.
+  void userId;
+  return { allowed: true, reason: 'development' };
+}
+
 export interface UsageOverview {
   interpretations: UsageSummary;
   dreams: UsageSummary;

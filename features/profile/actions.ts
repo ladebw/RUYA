@@ -36,6 +36,5 @@ export async function updateAccountAction(
   await updateProfile(user.id, { name: parsed.data.name });
 
   revalidatePath('/profile');
-  revalidatePath('/home');
   return { ok: true };
 }

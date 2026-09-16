@@ -1,4 +1,4 @@
-import { Home, Sparkles, User, type LucideIcon } from 'lucide-react';
+import { Sparkles, User, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   href: string;
@@ -17,12 +17,15 @@ export interface NavItem {
 /**
  * The whole of RUYA's navigation.
  *
- * Home · Interpret · Profile. Interpreting is the one action the product
- * exists for, so it sits in the middle and carries the accent. Reading history
- * is not a destination of its own — it lives as a row on Profile.
+ * Interpret and Profile, and nothing else. Interpreting is the one action the
+ * product exists for, so it carries the accent. Home is gone: the input is the
+ * product's front door now, so a separate screen introducing it was a step
+ * between the reader and the thing they came to do.
+ *
+ * Reading history is not a destination of its own either — it lives as a row on
+ * Profile.
  */
 export const PRIMARY_NAV: NavItem[] = [
-  { href: '/home', labelKey: 'nav.home', icon: Home },
   {
     href: '/interpret',
     labelKey: 'nav.interpret',

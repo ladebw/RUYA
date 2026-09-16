@@ -2,7 +2,6 @@ import { redirect } from 'next/navigation';
 
 import { AppHeader } from '@/features/navigation/app-header';
 import { DesktopSidebar } from '@/components/layout/desktop-sidebar';
-import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
 import { AccountThemeSync } from '@/features/theme/account-theme-sync';
 import { I18nProvider } from '@/features/i18n/i18n-provider';
 import { getLocaleContext } from '@/lib/i18n/server';
@@ -44,12 +43,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               }}
             />
 
-            <main id="main" className="ruya-mobile-nav-offset min-w-0 flex-1 md:pb-0">
+            {/*
+              No bottom navigation, so no reserved strip at the foot of the
+              page: the content runs to the safe area on its own.
+            */}
+            <main id="main" className="min-w-0 flex-1">
               {children}
             </main>
           </div>
-
-          <MobileBottomNav />
         </div>
       </AccountThemeSync>
     </I18nProvider>

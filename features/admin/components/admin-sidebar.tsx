@@ -109,7 +109,7 @@ export function AdminSidebar({ email }: { email: string }) {
 
         <div className="mt-5 border-t border-border pt-4">
           <Link
-            href="/home"
+            href="/interpret"
             className={cn(
               'flex items-center gap-3 rounded-ruya px-3 py-2.5 text-small font-medium text-muted',
               'transition-colors duration-200 hover:bg-surface-sunken hover:text-foreground',
@@ -117,7 +117,7 @@ export function AdminSidebar({ email }: { email: string }) {
             )}
           >
             <Moon className="size-4 text-subtle" aria-hidden="true" />
-            {t('nav.home')}
+            {t('nav.openApp')}
           </Link>
         </div>
       </nav>
@@ -145,11 +145,11 @@ export function AdminMobileBar() {
             {t('admin.title')}
           </Badge>
           <Link
-            href="/home"
+            href="/interpret"
             className="ms-auto inline-flex h-8 items-center gap-1.5 rounded-ruya-sm border border-border bg-surface px-3 text-small font-medium text-foreground shadow-ruya-xs"
           >
             <Moon className="size-3.5" aria-hidden="true" />
-            {t('nav.home')}
+            {t('nav.openApp')}
           </Link>
         </div>
 

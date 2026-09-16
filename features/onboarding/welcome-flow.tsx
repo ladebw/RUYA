@@ -36,7 +36,7 @@ export function WelcomeFlow({ initialLocale }: { initialLocale: Locale }) {
   const finish = useCallback(() => {
     startTransition(async () => {
       await updateOnboardingAction({ step: TOTAL_STEPS, locale, completed: true });
-      router.push('/home');
+      router.push('/interpret');
     });
   }, [locale, router]);
 

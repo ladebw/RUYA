@@ -21,7 +21,7 @@ export default async function LoginPage({
   ]);
 
   if (user) {
-    redirect(user.onboardingCompletedAt ? '/home' : '/onboarding');
+    redirect(user.onboardingCompletedAt ? '/interpret' : '/welcome');
   }
 
   const { t } = await getLocaleContext();

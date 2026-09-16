@@ -59,7 +59,7 @@ export default async function HistoryPage({
         description={t('reading.historySubtitle')}
         actions={
           <Button asChild>
-            <Link href="/home">
+            <Link href="/interpret">
               <Sparkles className="size-4" aria-hidden="true" />
               {t('reading.newReading')}
             </Link>
@@ -112,7 +112,7 @@ export default async function HistoryPage({
           description={t('reading.recentEmptyBody')}
           action={
             <Button asChild>
-              <Link href="/home">{t('reading.newReading')}</Link>
+              <Link href="/interpret">{t('reading.newReading')}</Link>
             </Button>
           }
         />

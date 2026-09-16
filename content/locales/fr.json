@@ -47,9 +47,9 @@
                    "learnMore":  "En savoir plus"
                },
     "nav":  {
-                "home":  "Accueil",
                 "dreams":  "Rêves",
                 "interpret":  "Interpréter",
+                "openApp":  "Ouvrir RUYA",
                 "insights":  "Aperçus",
                 "profile":  "Profil",
                 "symbols":  "Symboles",
@@ -664,7 +664,7 @@
                     "ceremonyTagline":  "Une version plus profonde de vous, toujours à vos côtés.",
                     "standsOut":  "Ce qui ressort",
                     "gentlePerspective":  "Un regard doux",
-                    "chatAboutThis":  "En discuter",
+                    "chatWithMe":  "Discuter avec moi",
                     "newReading":  "Nouvelle lecture",
                     "readAgain":  "Lire autre chose",
                     "backToHome":  "Accueil",
@@ -698,6 +698,7 @@
                  "empty":  "Posez une question sur ce qui vous reste de cette lecture : un symbole, une émotion, un passage.",
                  "placeholder":  "Interrogez cette lecture…",
                  "send":  "Envoyer",
+                 "backToReading":  "Retour à la lecture",
                  "thinking":  "Réflexion…",
                  "suggestSymbol":  "Et le {symbol} ?",
                  "suggestDeeper":  "Dites-m\u0027en plus",

@@ -47,7 +47,7 @@ export function AppHeader({ user }: AppHeaderProps) {
       <div className="ruya-safe-top">
         <div className="mx-auto flex h-14 w-full items-center gap-3 px-4 sm:h-16 sm:px-6">
           <div className="md:hidden">
-            <Logo href="/home" size="sm" />
+            <Logo href="/interpret" size="sm" />
           </div>
 
           <DropdownMenu>

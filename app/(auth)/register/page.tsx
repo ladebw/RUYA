@@ -13,7 +13,7 @@ export default async function RegisterPage() {
   const [user, registrationEnabled] = await Promise.all([getCurrentUser(), isRegistrationEnabled()]);
 
   if (user) {
-    redirect(user.onboardingCompletedAt ? '/home' : '/onboarding');
+    redirect(user.onboardingCompletedAt ? '/interpret' : '/welcome');
   }
 
   const { t, locale } = await getLocaleContext();

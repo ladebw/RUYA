@@ -11,7 +11,6 @@ import { ReadingExperience } from '@/features/reading/reading-experience';
 import { ReadingRetry } from '@/features/reading/reading-retry';
 import { getLocaleContext } from '@/lib/i18n/server';
 import { requireUser } from '@/services/auth/session';
-import { getConversation } from '@/services/reading/chat';
 import { getReading } from '@/services/reading/service';
 import { assessDreamSafety, SUPPORT_RESOURCES } from '@/services/safety/detection';
 
@@ -49,22 +48,7 @@ export default async function ReadingPage({
   const reading = await getReading(user.id, id);
   if (!reading) notFound();
 
-  const messages = await getConversation(user.id, reading.id);
   const safety = assessDreamSafety(reading.text);
-
-  const suggestions = buildSuggestions(reading.card.standOut, t);
-
-  /*
-   * Only what the conversation renders crosses to the client. Citations and
-   * topics stay on the server: the reader is never shown where an answer came
-   * from, and data that never leaves the server cannot leak.
-   */
-  const conversation = messages.map((message) => ({
-    id: message.id,
-    role: message.role,
-    content: message.content,
-    createdAt: message.createdAt.toISOString(),
-  }));
 
   return (
     <Container size="narrow" className="py-8 sm:py-12">
@@ -104,8 +88,6 @@ export default async function ReadingPage({
 
       <ReadingExperience
         readingId={reading.id}
-        messages={conversation}
-        suggestions={suggestions}
         card={
           <ReadingCard card={reading.card} createdAt={reading.createdAt} locale={locale} />
         }
@@ -122,22 +104,4 @@ export default async function ReadingPage({
       </details>
     </Container>
   );
-}
-
-/** Suggestion chips derived from the reading itself. */
-function buildSuggestions(
-  standOut: Array<{ label: string }>,
-  t: (key: string, values?: Record<string, string | number>) => string,
-): string[] {
-  const suggestions: string[] = [];
-
-  const first = standOut[0];
-  if (first) {
-    suggestions.push(t('chat.suggestSymbol', { symbol: first.label.toLowerCase() }));
-  }
-
-  suggestions.push(t('chat.suggestDeeper'));
-  suggestions.push(t('chat.suggestSign'));
-
-  return suggestions.slice(0, 3);
 }
