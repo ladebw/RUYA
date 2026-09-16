@@ -151,6 +151,12 @@ export function ReadingChatScreen({
   };
 
   const empty = messages.length === 0;
+  /*
+   * One source of truth for every busy state: the transition `pending` flag the
+   * submit path already checks. Nothing here invents a second boolean that
+   * could drift out of step with it.
+   */
+  const canSend = question.trim().length > 0 && !pending;
 
   return (
     <div className="flex h-dvh flex-col bg-background">
@@ -242,7 +248,9 @@ export function ReadingChatScreen({
               {pending ? (
                 <li className="flex items-start gap-3">
                   <RuyaMark />
-                  <p className="ruya-shimmer-text mt-1.5 text-small">{t('chat.thinking')}</p>
+                  <p id="chat-thinking" role="status" className="ruya-shimmer-text mt-1.5 text-small">
+                    {t('chat.thinking')}
+                  </p>
                 </li>
               ) : null}
             </ul>
@@ -283,6 +291,13 @@ export function ReadingChatScreen({
               rows={1}
               maxLength={2000}
               placeholder={t('chat.placeholder')}
+              /*
+                Left enabled while RUYA is thinking on purpose. Disabling a
+                focused textarea drops the mobile keyboard mid-question, which
+                is worse than letting someone write the next line early. The
+                submit path refuses a second turn regardless.
+              */
+              aria-describedby={pending ? 'chat-thinking' : undefined}
               className={cn(
                 'max-h-[10.5rem] min-h-[2.25rem] flex-1 resize-none self-center bg-transparent py-2',
                 'text-small leading-relaxed text-foreground placeholder:text-subtle',
@@ -294,7 +309,10 @@ export function ReadingChatScreen({
               type="submit"
               size="icon"
               loading={pending}
-              disabled={question.trim().length === 0}
+              // One glyph at a time: the spinner replaces the arrow rather than
+              // sitting beside it.
+              iconOnly
+              disabled={!canSend}
               aria-label={t('chat.send')}
               className="shrink-0 rounded-full"
             >

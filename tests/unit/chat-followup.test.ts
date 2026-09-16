@@ -44,8 +44,42 @@ function passage(overrides: Partial<RetrievedPassage> & { score: number }): Retr
  */
 describe('follow-up replies stay conversational', () => {
   it('tells the model the target length in words', () => {
-    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(/20 to 60 words/);
-    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(/one or two short sentences/i);
+    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(/25 to 70 words/);
+    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(/one to three short sentences/i);
+  });
+
+  it('tells the model to deepen the reading rather than interview', () => {
+    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(/deepen the reading, not to interview/i);
+    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(/Keep reading\. Do not ask them what they meant/i);
+  });
+
+  it('names the phrases that mean "carry on"', () => {
+    for (const phrase of ['continue', 'go deeper', 'tell me more', 'what else']) {
+      expect(FOLLOWUP_SYSTEM_PROMPT).toContain(phrase);
+    }
+    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(/I want to know more about myself/i);
+  });
+
+  it('forbids answering with only a question', () => {
+    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(/Never answer with only a question/i);
+    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(/Never say you need more information/i);
+  });
+
+  it('requires an interpretation before any question', () => {
+    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(/Give an interpretation first/i);
+    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(
+      /only when the answer would materially change what you say next/i,
+    );
+  });
+
+  it('forbids the stock interview questions as a main response', () => {
+    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(/to say what it meant to them/i);
+    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(/to describe how it felt/i);
+  });
+
+  it('requires the reply to be specific to this reading', () => {
+    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(/Be specific to this reading/i);
+    expect(FOLLOWUP_SYSTEM_PROMPT).toMatch(/could belong to any dream/i);
   });
 
   it('forbids printing retrieved material', () => {

@@ -30,18 +30,24 @@ import { formatDate } from '@/lib/utils';
 import type { ReadingTopic } from '@/services/reading/intent';
 import type { ReadingCardData } from '@/services/reading/service';
 
-export interface ReadingCardProps {
-  card: ReadingCardData;
-  createdAt: Date;
-  /** What RUYA decided this reading was, shown as the card's own label. */
-  topic: ReadingTopic;
-  locale?: string;
-}
+/**
+ * The reading, as separate pieces of paper.
+ *
+ * It was one tall cream card holding everything, which buried its own structure:
+ * the reading, what stood out and the closing thought all read as one block. Each
+ * part is now its own card with the dark page showing between them, so the page
+ * breathes and the reading can be taken in a piece at a time.
+ *
+ * The paper treatment is unchanged — no image, gradient or new colour anywhere.
+ */
+
+/** The shared paper surface, so every card in the set is unmistakably the same stock. */
+const PAPER = 'ruya-paper rounded-ruya-xl border border-border shadow-ruya-lg';
 
 /**
  * The mark beside the reading's kind.
  *
- * A small fixed vocabulary rather than generated artwork: the card carries its
+ * A small fixed vocabulary rather than generated artwork: the cards carry their
  * weight through typography, spacing and the paper itself.
  */
 const TOPIC_ICONS: Record<ReadingTopic, LucideIcon> = {
@@ -63,8 +69,7 @@ const TOPIC_ICONS: Record<ReadingTopic, LucideIcon> = {
  *
  * Chosen by looking for a familiar word in the row's own label and falling back
  * to a neutral mark. Deliberately a small table rather than an illustration: it
- * keeps the reading to typography, spacing and shape, which is what the page is
- * for.
+ * keeps the reading to typography, spacing and shape.
  */
 const ICONS: Array<{ match: RegExp; icon: LucideIcon }> = [
   { match: /water|sea|ocean|river|wave|flood|rain|lake|swim|drown|tide/i, icon: Waves },
@@ -79,7 +84,7 @@ const ICONS: Array<{ match: RegExp; icon: LucideIcon }> = [
   { match: /drop|tear|blood|cry/i, icon: Droplet },
   { match: /snake|serpent|animal|dog|cat|wolf|horse|creature/i, icon: Sparkles },
   { match: /bird|wing|fly|flying|owl/i, icon: Bird },
-  { match: /feather|soft|gentle|quiet|still|calm/i, icon: Feather },
+  { match: /feather|soft|gentle|quiet|still|calm|feel|emotion|mood/i, icon: Feather },
   { match: /tree|forest|wood|leaf|garden|plant|flower|root|grow/i, icon: TreePine },
   { match: /mountain|climb|hill|rock|stone|height|ground|solid/i, icon: Mountain },
   { match: /eye|watch|see|look|mirror|vision|attention|notice|aware/i, icon: Eye },
@@ -99,18 +104,18 @@ function iconFor(label: string, index: number): LucideIcon {
   return NEUTRAL[index % NEUTRAL.length] ?? Sparkles;
 }
 
+export interface ReadingCardProps {
+  card: ReadingCardData;
+  createdAt: Date;
+  /** What RUYA decided this reading was, shown as the card's own label. */
+  topic: ReadingTopic;
+  locale?: string;
+}
+
 /**
- * The reading, as a single piece of paper.
- *
- * One cream card on RUYA's dark page: it is the only object on the screen, and
- * it is meant to be worth keeping. Everything the reader is owed lives inside
- * it — what kind of reading this is, its name, the date, the reading itself,
- * what stands out, and the closing thought — so nothing is left floating on the
- * page around it, competing with it.
- *
- * The reader sees the reading and nothing about how it was produced. There is no
- * source line, no attribution and no count of anything; `ReadingCardData` has no
- * field for grounding, so it cannot travel here even by accident.
+ * The interpretation itself: what kind of reading this is, its name, its date,
+ * and the reading. Nothing else lives here — what stood out and the closing
+ * thought are cards of their own.
  */
 export async function ReadingCard({
   card,
@@ -119,18 +124,11 @@ export async function ReadingCard({
   locale = 'en',
 }: ReadingCardProps) {
   const t = await getTranslator();
-  const standOut = card.standOut.slice(0, 3);
   const TopicIcon = TOPIC_ICONS[topic] ?? Moon;
 
   return (
-    <article
-      className={[
-        'ruya-paper animate-ruya-rise overflow-hidden rounded-ruya-xl',
-        'border border-border shadow-ruya-lg',
-      ].join(' ')}
-    >
-      <div className="px-5 py-7 sm:px-8 sm:py-9">
-        {/* What this is */}
+    <article className={`${PAPER} animate-ruya-rise overflow-hidden`}>
+      <div className="px-5 py-6 sm:px-7 sm:py-7">
         <header className="flex items-center gap-2.5">
           <span
             className="grid size-7 shrink-0 place-items-center rounded-full border border-accent/35 bg-accent-soft text-accent-strong"
@@ -148,81 +146,98 @@ export async function ReadingCard({
           />
         </header>
 
-        {/* What it is called */}
-        <h1 className="ruya-serif mt-5 text-title text-foreground [text-wrap:balance]">
+        <h1 className="ruya-serif mt-4 text-title text-foreground [text-wrap:balance]">
           {card.title}
         </h1>
-        <p className="ruya-eyebrow mt-2.5">
+        <p className="ruya-eyebrow mt-2">
           {formatDate(createdAt, locale, { day: 'numeric', month: 'long', year: 'numeric' })}
         </p>
 
-        {/* The reading */}
-        <div className="ruya-prose mt-6">
+        <div className="ruya-prose mt-5">
           {card.paragraphs.length > 0 ? (
             card.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)
           ) : (
             <p className="text-muted">{t('reading.incompleteBody')}</p>
           )}
         </div>
-
-        {standOut.length > 0 ? (
-          <section className="mt-8 border-t border-border pt-6">
-            <h2 className="ruya-eyebrow mb-4">{t('reading.standsOut')}</h2>
-
-            <ul className="space-y-2.5">
-              {standOut.map((item, index) => {
-                const Icon = iconFor(item.label, index);
-                return (
-                  <li
-                    key={item.label}
-                    className="flex items-start gap-3.5 rounded-ruya-lg border border-border bg-surface px-3.5 py-3.5"
-                  >
-                    <span
-                      className="grid size-9 shrink-0 place-items-center rounded-full border border-accent/25 bg-accent-soft text-accent-strong"
-                      aria-hidden="true"
-                    >
-                      <Icon className="size-[1.05rem]" strokeWidth={1.6} />
-                    </span>
-
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-subheading font-medium leading-snug text-foreground">
-                        {item.label}
-                      </span>
-                      {item.note ? (
-                        <span className="mt-0.5 block text-small leading-relaxed text-muted">
-                          {item.note}
-                        </span>
-                      ) : null}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ) : null}
-
-        {card.gentlePerspective ? (
-          <section className="mt-3.5 rounded-ruya-lg border border-accent/30 bg-accent-soft/70 px-3.5 py-3.5">
-            <div className="flex items-start gap-3.5">
-              <span
-                className="grid size-9 shrink-0 place-items-center rounded-full border border-accent/25 bg-surface/70 text-accent-strong"
-                aria-hidden="true"
-              >
-                <Leaf className="size-[1.05rem]" strokeWidth={1.6} />
-              </span>
-
-              <div className="min-w-0 flex-1">
-                <p className="ruya-eyebrow text-accent-strong">
-                  {t('reading.gentlePerspective')}
-                </p>
-                <p className="ruya-serif mt-1 text-subheading leading-relaxed text-foreground">
-                  {card.gentlePerspective}
-                </p>
-              </div>
-            </div>
-          </section>
-        ) : null}
       </div>
     </article>
+  );
+}
+
+export interface ReadingStandOutCardProps {
+  standOut: Array<{ label: string; note: string }>;
+}
+
+/** Up to three things worth noticing, on their own card. */
+export async function ReadingStandOutCard({ standOut }: ReadingStandOutCardProps) {
+  const t = await getTranslator();
+  const items = standOut.slice(0, 3);
+  if (items.length === 0) return null;
+
+  return (
+    <section className={`${PAPER} animate-ruya-rise overflow-hidden`}>
+      <div className="px-5 py-5 sm:px-6">
+        <h2 className="ruya-eyebrow">{t('reading.standsOut')}</h2>
+
+        <ul className="mt-3.5 space-y-2.5">
+          {items.map((item, index) => {
+            const Icon = iconFor(item.label, index);
+            return (
+              <li key={item.label} className="flex items-start gap-3">
+                <span
+                  className="grid size-8 shrink-0 place-items-center rounded-full border border-accent/25 bg-accent-soft text-accent-strong"
+                  aria-hidden="true"
+                >
+                  <Icon className="size-4" strokeWidth={1.6} />
+                </span>
+
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body font-medium leading-snug text-foreground">
+                    {item.label}
+                  </span>
+                  {item.note ? (
+                    <span className="mt-0.5 block text-small leading-relaxed text-muted">
+                      {item.note}
+                    </span>
+                  ) : null}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export interface ReadingPerspectiveCardProps {
+  perspective: string;
+}
+
+/** The closing thought, on its own card, tinted warm so it reads as the last word. */
+export async function ReadingPerspectiveCard({ perspective }: ReadingPerspectiveCardProps) {
+  const t = await getTranslator();
+
+  return (
+    <section
+      className={`${PAPER} animate-ruya-rise overflow-hidden border-accent/30 bg-accent-soft`}
+    >
+      <div className="px-5 py-5 sm:px-6">
+        <span
+          className="grid size-8 place-items-center rounded-full border border-accent/30 bg-surface text-accent-strong"
+          aria-hidden="true"
+        >
+          <Leaf className="size-4" strokeWidth={1.6} />
+        </span>
+
+        <h2 className="ruya-eyebrow mt-3.5 text-accent-strong">
+          {t('reading.gentlePerspective')}
+        </h2>
+        <p className="ruya-serif mt-1.5 text-subheading leading-relaxed text-foreground">
+          {perspective}
+        </p>
+      </div>
+    </section>
   );
 }

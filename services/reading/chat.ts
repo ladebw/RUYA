@@ -13,8 +13,7 @@ import {
   FOLLOWUP_MAX_OUTPUT_TOKENS,
   FOLLOWUP_PASSAGE_COUNT,
   buildFollowUpMessages,
-  joinWithAnd,
-  mentionedTime,
+  composeFallbackReply,
   selectFollowUpPassages,
 } from '@/services/reading/chat-prompt';
 import { detectIntent, type ReadingIntent, type ReadingTopic } from '@/services/reading/intent';
@@ -139,6 +138,7 @@ export async function askFollowUp(input: AskFollowUpInput): Promise<FollowUpResu
           summary: true,
           overall: true,
           symbolReadings: true,
+          gentlePerspective: true,
           citations: {
             select: { title: true, author: true, tradition: true, excerpt: true, relevance: true },
             orderBy: { relevance: 'desc' },
@@ -279,12 +279,14 @@ export async function askFollowUp(input: AskFollowUpInput): Promise<FollowUpResu
       intent,
       speculative: isPredictionQuestion(question) || isSpeculativeTopic(intent.topic),
       /*
-       * The fallback gets the reading's own headings so it can stay on the
-       * reader's subject instead of replying generically. It never gets the
-       * retrieved passages: those are evidence for a model to synthesise, and
-       * handing them to a template is what produced dictionary dumps.
+       * The fallback gets the reading's own material so a continuation can
+       * deepen it rather than asking the reader to explain it back. It never
+       * gets the retrieved passages: those are evidence for a model to
+       * synthesise, and handing them to a template is what produced dictionary
+       * dumps.
        */
-      focus: readingFocus(interpretation?.symbolReadings, 2),
+      standOut: readingFocus(interpretation?.symbolReadings, 3),
+      perspective: interpretation?.gentlePerspective ?? null,
     });
   }
 
@@ -365,92 +367,69 @@ export async function clearConversation(userId: string, readingId: string): Prom
 // ---------------------------------------------------------------------------
 
 /**
- * The headings a reading singled out, read defensively.
+ * What a reading singled out, read defensively.
  *
- * `symbolReadings` is a JSON column, so this narrows rather than trusts it — a
- * shape written by an older version must not be able to break a reply.
+ * `symbolReadings` is a JSON column holding the standout cards, so this narrows
+ * rather than trusts it — a shape written by an older version must not be able
+ * to break a reply. Entries without a usable note are dropped, because a
+ * continuation with no sentence to build on is worse than falling through.
  */
-function readingFocus(raw: unknown, limit: number): string[] {
+function readingFocus(raw: unknown, limit: number): Array<{ label: string; note: string }> {
   if (!Array.isArray(raw)) return [];
 
-  const labels: string[] = [];
+  const items: Array<{ label: string; note: string }> = [];
   for (const entry of raw) {
-    if (entry && typeof entry === 'object' && 'name' in entry) {
-      const name = (entry as { name?: unknown }).name;
-      if (typeof name === 'string' && name.trim().length > 0) labels.push(name.trim());
-    }
-    if (labels.length >= limit) break;
+    if (!entry || typeof entry !== 'object') continue;
+    const label = (entry as { name?: unknown }).name;
+    const note = (entry as { meaning?: unknown }).meaning;
+    if (typeof label !== 'string' || label.trim().length === 0) continue;
+    if (typeof note !== 'string' || note.trim().length === 0) continue;
+    items.push({ label: label.trim(), note: note.trim() });
+    if (items.length >= limit) break;
   }
-  return labels;
+  return items;
 }
 
 interface ComposeInput {
   question: string;
   intent: ReadingIntent;
   speculative: boolean;
-  /** What the reading itself singled out, so the fallback stays on subject. */
-  focus: string[];
+  standOut: Array<{ label: string; note: string }>;
+  perspective: string | null;
 }
 
 /**
  * Deterministic answer composition.
  *
- * Used when no provider is configured and as the fallback when one fails. It
- * answers in the same voice and at the same length as the model would: one or
- * two short sentences.
- *
- * It deliberately has no access to the retrieved passages. An earlier version
- * reached for the first passage whenever the question named nothing it could
- * recognise, and printed it — and because the corpus stores dream dictionaries
- * as long alphabetical runs, a question about waking at 2am came back as
- * entries for nets, nettles, New Year and niece. Retrieved text is evidence for
- * a model to synthesise, never an answer to hand to a reader.
+ * Resolves the one thing the reply needs from the database — a named symbol's
+ * themes — and hands everything else to `composeFallbackReply`, which holds the
+ * wording and is testable without a database or a provider. It has no access to
+ * the retrieved passages: those are evidence for a model to synthesise, and
+ * handing them to a template is what produced dictionary dumps.
  */
 async function composeDeterministicAnswer(input: ComposeInput): Promise<string> {
-  if (input.speculative) {
-    return 'A reading is not a forecast, so I cannot tell you what will happen. What it can show you is what you are already carrying.';
-  }
-
-  // A time the reader raised is the most concrete thing to meet them on, and it
-  // is theirs — nothing here is invented.
-  const time = mentionedTime(input.question);
-  if (time) {
-    return `Waking around ${time} can leave a dream feeling unusually vivid or emotionally charged, though the hour itself does not give it a fixed meaning. What you felt on waking matters more than the clock.`;
-  }
-
   const named = extractDreamEntities(input.question).symbols.slice(0, 1);
-  if (named.length > 0) {
-    const symbol = named[0];
-    const meanings = symbol
-      ? await loadSymbolMeanings([symbol.slug], 'en')
-      : new Map<string, Array<{ positiveThemes: string[]; negativeThemes: string[] }>>();
-    const chosen = symbol ? (meanings.get(symbol.slug) ?? [])[0] : undefined;
-    const name = symbol?.canonicalName.toLowerCase() ?? '';
+  const symbol = named[0] ?? null;
 
-    const themes = chosen
-      ? [...chosen.positiveThemes, ...chosen.negativeThemes].slice(0, 2)
-      : [];
-
-    if (themes.length > 0) {
-      return `The ${name} tends to carry ${joinWithAnd(themes)}. In your reading it works alongside everything else there, so read it against what was happening for you at the time.`;
-    }
-
-    return `The ${name} is best read from what it meant to you in the moment rather than from a fixed meaning.`;
+  let resolved: { name: string; themes: string[] } | null = null;
+  if (symbol) {
+    const meanings = await loadSymbolMeanings([symbol.slug], 'en');
+    const chosen = (meanings.get(symbol.slug) ?? [])[0];
+    resolved = {
+      name: symbol.canonicalName.toLowerCase(),
+      themes: chosen
+        ? [...chosen.positiveThemes, ...chosen.negativeThemes].slice(0, 2)
+        : [],
+    };
   }
 
-  // Nothing concrete in the message: stay short, be honest, and hand the turn
-  // back — pointing at what the reading actually singled out, so the reader has
-  // somewhere to go rather than a generic brush-off.
-  const anchor = input.focus[0];
-  if (anchor && /more|explain|why|how|detail|go on/i.test(input.question)) {
-    return `Your reading kept returning to ${anchor.toLowerCase()}, and that is where the detail is worth pulling apart. Say what you noticed about it and I will look at that specifically.`;
-  }
-
-  if (anchor) {
-    return `That is best read from what it meant to you in the moment rather than from a fixed meaning. Your reading put its weight on ${anchor.toLowerCase()} — is that what you mean?`;
-  }
-
-  return 'That part is best read from what it meant to you in the moment rather than from a fixed meaning. Which image in the reading is it about?';
+  return composeFallbackReply({
+    question: input.question,
+    speculative: input.speculative,
+    standOut: input.standOut,
+    perspective: input.perspective,
+    symbol: resolved,
+  });
 }
 
 export type { RetrievedPassage };

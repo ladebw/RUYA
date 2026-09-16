@@ -67,6 +67,15 @@ export interface ButtonProps
   loading?: boolean;
   /** Label announced while `loading` is true. */
   loadingLabel?: string;
+  /**
+   * Set on buttons whose children are an icon rather than text.
+   *
+   * A labelled button showing a spinner beside its word is fine and expected.
+   * An icon-only button doing the same renders two glyphs in one small circle,
+   * which reads as a rendering fault rather than a state — so on these the
+   * spinner replaces the icon instead of joining it.
+   */
+  iconOnly?: boolean;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -78,6 +87,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     asChild = false,
     loading = false,
     loadingLabel = 'Working…',
+    iconOnly = false,
     disabled,
     children,
     ...props
@@ -96,13 +106,20 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {...props}
     >
       {loading ? (
-        <>
-          <Loader2 className="animate-spin" aria-hidden="true" />
-          <span className="sr-only">{loadingLabel}</span>
-          <span className="inline-flex items-center gap-2" aria-hidden="true">
-            {children}
-          </span>
-        </>
+        iconOnly ? (
+          <>
+            <Loader2 className="animate-spin" aria-hidden="true" />
+            <span className="sr-only">{loadingLabel}</span>
+          </>
+        ) : (
+          <>
+            <Loader2 className="animate-spin" aria-hidden="true" />
+            <span className="sr-only">{loadingLabel}</span>
+            <span className="inline-flex items-center gap-2" aria-hidden="true">
+              {children}
+            </span>
+          </>
+        )
       ) : (
         children
       )}

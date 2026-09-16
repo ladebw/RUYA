@@ -6,8 +6,8 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Container } from '@/components/layout/page-header';
-import { ReadingCard } from '@/features/reading/reading-card';
-import { ReadingExperience } from '@/features/reading/reading-experience';
+import { ReadingCard, ReadingPerspectiveCard, ReadingStandOutCard } from '@/features/reading/reading-card';
+import { ReadingChatCard } from '@/features/reading/reading-chat-card';
 import { ReadingRetry } from '@/features/reading/reading-retry';
 import { getLocaleContext } from '@/lib/i18n/server';
 import { requireUser } from '@/services/auth/session';
@@ -86,27 +86,30 @@ export default async function ReadingPage({
         </Card>
       ) : null}
 
-      <ReadingExperience
-        readingId={reading.id}
-        card={
-          <ReadingCard
-            card={reading.card}
-            createdAt={reading.createdAt}
-            topic={reading.intent}
-            locale={locale}
-          />
-        }
-      />
+      {/*
+        The reading, then the one thing to do about it.
+        
+        Each part is its own card with the dark page showing between them, so
+        the page breathes and the reading can be taken a piece at a time. The
+        original words are not repeated here — they are kept for the
+        conversation, and the reader already knows what they wrote.
+      */}
+      <div className="space-y-4 sm:space-y-5">
+        <ReadingCard
+          card={reading.card}
+          createdAt={reading.createdAt}
+          topic={reading.intent}
+          locale={locale}
+        />
 
-      {/* The original words, kept available but never leading. */}
-      <details className="mt-12 border-t border-border pt-6">
-        <summary className="cursor-pointer text-small text-subtle transition-colors hover:text-muted">
-          {t('reading.yourWords')}
-        </summary>
-        <p className="mt-4 whitespace-pre-wrap text-small leading-relaxed text-muted">
-          {reading.text}
-        </p>
-      </details>
+        <ReadingStandOutCard standOut={reading.card.standOut} />
+
+        {reading.card.gentlePerspective ? (
+          <ReadingPerspectiveCard perspective={reading.card.gentlePerspective} />
+        ) : null}
+
+        <ReadingChatCard readingId={reading.id} />
+      </div>
     </Container>
   );
 }

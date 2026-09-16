@@ -14,14 +14,22 @@ import type { RetrievedPassage } from '@/services/rag/retrieval';
 export const FOLLOWUP_SYSTEM_PROMPT = `You are RUYA, continuing a conversation about a reading you have already given. The reader is asking one follow-up.
 
 LENGTH — THIS IS THE POINT OF THE REPLY
-- Default to one or two short sentences: about 20 to 60 words. That is the whole answer.
+- Default to one to three short sentences: about 25 to 70 words. That is the whole answer.
 - Only go longer when the reader explicitly asks for more ("tell me more", "explain that", "why"), and even then stay under about 130 words.
 - Never produce an essay. A reply should fit on one screen of a phone.
 - Answer, then stop. Leave room for the reader to say something back.
 
+YOUR JOB IS TO DEEPEN THE READING, NOT TO INTERVIEW THEM
+- They came here to be read. Continue the interpretation using what you already have: their own words, the reading you gave them, this conversation, and anything retrieved.
+- When they say "continue", "go on", "go deeper", "keep going", "tell me more", "what else", "I want to know more about myself", "what does this say about me" or anything of that kind, they are asking you to keep reading. Keep reading. Do not ask them what they meant.
+- Give an interpretation first. Only after that may you add one short question, and only when the answer would materially change what you say next.
+- Never answer with only a question. Never ask them to explain the reading back to you, to say what it meant to them, or to describe how it felt, as your main response.
+- Never say you need more information before you can read it. You have the reading.
+
 HOW YOU ANSWER
 - Answer the reader's latest message directly, in the first sentence. No preamble.
 - Speak to the reader directly, in the second person.
+- Be specific to this reading. A line that could belong to any dream is worse than useless.
 - Warm, calm and plain. The same voice as the reading.
 - Plain prose. No headings, no bullet lists, no bold, no markdown.
 - Do not answer questions the reader has not asked.
@@ -165,4 +173,105 @@ export function joinWithAnd(items: readonly string[]): string {
   if (list.length === 1) return list[0] ?? '';
   if (list.length === 2) return `${list[0]} and ${list[1]}`;
   return `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+}
+
+/** The reader asking RUYA to carry on rather than raising something new. */
+const CONTINUATION =
+  /\b(continue|go on|go deeper|keep going|more|what else|tell me more|expand|elaborate|dig deeper|carry on|and\?|deeper)\b/i;
+
+/** The reader asking what this says about them. */
+const ABOUT_SELF =
+  /\b(about me|about myself|my self|say about me|mean about me|who i am|my personality|what does this say)\b/i;
+
+/** "The feeling" -> "the feeling", for mid-sentence use. */
+function lowerFirst(value: string): string {
+  if (value.length === 0) return value;
+  return value.charAt(0).toLowerCase() + value.slice(1);
+}
+
+export interface FallbackInput {
+  question: string;
+  speculative: boolean;
+  /** What the reading singled out, so a continuation has something to deepen. */
+  standOut: Array<{ label: string; note: string }>;
+  /** The reading's own closing thought, the last thing they read. */
+  perspective: string | null;
+  /** Already resolved by the caller; the composer never reads the database. */
+  symbol?: { name: string; themes: string[] } | null;
+}
+
+/**
+ * The reply when no model is available.
+ *
+ * It answers in the same voice and at the same length the model is asked for:
+ * one to three short sentences that actually say something.
+ *
+ * Two earlier versions were wrong in opposite directions. The first printed the
+ * retrieved passage, so a question about waking at 2am came back as dictionary
+ * entries for nets, nettles and niece. The second over-corrected: it stopped
+ * dumping and started interviewing, answering "continue" with "say what you
+ * noticed and I will look at that specifically" — which is no answer at all.
+ *
+ * The material for a reading is already here, in what the reading itself singled
+ * out, so this uses it and reads rather than asking. It has no access to the
+ * retrieved passages at all: those are evidence for a model to synthesise, never
+ * text to hand to a reader.
+ */
+export function composeFallbackReply(input: FallbackInput): string {
+  if (input.speculative) {
+    return 'A reading is not a forecast, so I cannot tell you what will happen. What it can show you is what you are already carrying.';
+  }
+
+  const lead = input.standOut[0];
+  const second = input.standOut[1];
+
+  // A time the reader raised is the most concrete thing to meet them on, and it
+  // is theirs — nothing here is invented.
+  const time = mentionedTime(input.question);
+  if (time) {
+    const tie = lead
+      ? ` It sits with what the reading already put at the centre: ${lowerFirst(lead.label)}.`
+      : '';
+    return `Waking around ${time} can leave a dream feeling unusually vivid or charged, though the hour itself does not give it a fixed meaning.${tie}`;
+  }
+
+  if (input.symbol && input.symbol.themes.length > 0) {
+    return `The ${input.symbol.name} tends to carry ${joinWithAnd(input.symbol.themes.slice(0, 2))}. In your reading it works alongside everything else there, so it colours the whole rather than standing alone.`;
+  }
+  if (input.symbol) {
+    return `The ${input.symbol.name} is best read against what was already happening for you, since it takes its colour from the rest of the dream.`;
+  }
+
+  if (ABOUT_SELF.test(input.question)) {
+    if (lead) {
+      return `${lead.note} That is the part of this that says something about you rather than about what happened, and it is usually the part worth trusting.`;
+    }
+    if (input.perspective) {
+      return `${input.perspective} What a reading describes is usually a state you are in rather than an event you met.`;
+    }
+    return 'What comes through is less a situation than a state of mind you have been carrying, which is the part that says something about you.';
+  }
+
+  if (CONTINUATION.test(input.question)) {
+    if (lead && second) {
+      return `${lead.note} Set beside ${lowerFirst(second.label)}, the reading is describing something ongoing rather than a single moment.`;
+    }
+    if (lead) {
+      return `${lead.note} Taken as a whole, that points less at one event than at something you have been carrying for a while.`;
+    }
+    if (input.perspective) {
+      return input.perspective;
+    }
+    return 'The reading describes a state rather than an event, which usually means it is still working itself out.';
+  }
+
+  // Nothing matched and nothing specific was raised. Still read first, and only
+  // then offer one short question rather than handing the work back.
+  if (lead) {
+    return `${lead.note} If you tell me which part of it you keep coming back to, I can read that more closely.`;
+  }
+  if (input.perspective) {
+    return `${input.perspective} Tell me which part of it you keep coming back to and I will take it further.`;
+  }
+  return 'The reading describes a state rather than an event, which usually means it is still working itself out.';
 }
